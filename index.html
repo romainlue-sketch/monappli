@@ -2,52 +2,43 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1f2937">
-<title>Mon appli</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#111827;color:#f9fafb;min-height:100vh}
-main{max-width:480px;margin:0 auto;padding:20px}
-h1{font-size:1.5rem;margin:0 0 16px}
-form{display:flex;gap:8px;margin-bottom:16px}
-input{flex:1;padding:12px;border-radius:10px;border:0;font-size:1rem}
-button{padding:12px 16px;border-radius:10px;border:0;background:#10b981;color:#fff;font-size:1rem;font-weight:600}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;align-items:center;gap:10px;background:#1f2937;padding:12px;border-radius:10px;margin-bottom:8px}
-li.done span{text-decoration:line-through;opacity:.5}
-li span{flex:1}
-li button{background:#ef4444;padding:6px 10px}
-p{opacity:.6;font-size:.9rem}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fitness Tracker Pro</title>
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fitness Pro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main>
-<h1>Mes tâches</h1>
-<form id="f"><input id="t" placeholder="Nouvelle tâche" autocomplete="off"><button>Ajouter</button></form>
-<ul id="l"></ul>
-<p id="c"></p>
-</main>
-<script>
-var K="tasks",d=[];
-try{d=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
-function s(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
-function r(){
-var l=document.getElementById("l");l.innerHTML="";
-d.forEach(function(x,i){
-var li=document.createElement("li");if(x.o)li.className="done";
-var cb=document.createElement("input");cb.type="checkbox";cb.checked=x.o;cb.style.flex="0";
-cb.onchange=function(){x.o=cb.checked;s();r()};
-var sp=document.createElement("span");sp.textContent=x.n;
-var b=document.createElement("button");b.textContent="X";
-b.onclick=function(){d.splice(i,1);s();r()};
-li.appendChild(cb);li.appendChild(sp);li.appendChild(b);l.appendChild(li)});
-var n=d.filter(function(x){return !x.o}).length;
-document.getElementById("c").textContent=n+" tâche(s) restante(s)"}
-document.getElementById("f").onsubmit=function(e){
-e.preventDefault();var i=document.getElementById("t");
-if(i.value.trim()){d.push({n:i.value.trim(),o:false});i.value="";s();r()}};
-r();
-</script>
+<div class="app">
+<aside id="side" class="side"></aside>
+<main class="main"><div id="view"></div></main>
+</div>
+<nav id="tabbar" class="tabbar"></nav>
+<div id="rest"></div>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<div id="print-root"></div>
+<noscript><p style="padding:20px;color:#fff">JavaScript est nécessaire pour utiliser cette application.</p></noscript>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/v-poids.js"></script>
+<script src="js/v-mesures.js"></script>
+<script src="js/v-training.js"></script>
+<script src="js/v-nutrition.js"></script>
+<script src="js/v-calc.js"></script>
+<script src="js/v-activite.js"></script>
+<script src="js/v-objectifs.js"></script>
+<script src="js/v-calendrier.js"></script>
+<script src="js/v-bilans.js"></script>
+<script src="js/v-reglages.js"></script>
+<script src="js/v-dashboard.js"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>
