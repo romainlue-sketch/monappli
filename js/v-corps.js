@@ -163,3 +163,43 @@ App.views.corps = {
   }
 };
 App.act['body.mode'] = function (el) { App.state.bodyMode = el.dataset.m; render(); };
+
+/* ---- schémas muscles ciblés par exercice ---- */
+var EXO_MUS = [
+  [/pompes pike|développé militaire|développé épaules|arnold/i, ['Épaules'], ['Triceps']],
+  [/élévations latérales/i, ['Épaules'], []],
+  [/oiseau|face pull/i, ['Épaules'], ['Dos']],
+  [/shrugs/i, ['Dos'], ['Épaules']],
+  [/pompes diamant|barre au front|extension poulie|extension nuque|prise serrée/i, ['Triceps'], ['Pectoraux']],
+  [/dips/i, ['Triceps'], ['Pectoraux', 'Épaules']],
+  [/pompes/i, ['Pectoraux'], ['Triceps', 'Épaules', 'Abdominaux']],
+  [/développé|écartés|pec deck/i, ['Pectoraux'], ['Épaules', 'Triceps']],
+  [/soulevé de terre roumain|good morning/i, ['Ischio-jambiers', 'Fessiers'], ['Dos']],
+  [/soulevé de terre/i, ['Dos', 'Fessiers', 'Ischio-jambiers'], ['Avant-bras']],
+  [/leg curl/i, ['Ischio-jambiers'], ['Mollets']],
+  [/traction|tirage|rowing|pull-over|superman/i, ['Dos'], ['Biceps', 'Avant-bras']],
+  [/curl poignets|curl inversé|fermier/i, ['Avant-bras'], []],
+  [/curl/i, ['Biceps'], ['Avant-bras']],
+  [/hip thrust|pont fessier|kickback|abduction/i, ['Fessiers'], ['Ischio-jambiers']],
+  [/fentes|squat|presse à cuisses|hack/i, ['Quadriceps'], ['Fessiers', 'Ischio-jambiers']],
+  [/leg extension/i, ['Quadriceps'], []],
+  [/mollets/i, ['Mollets'], []],
+  [/crunch|relevé de jambes|gainage|roue|russian/i, ['Abdominaux'], []]
+];
+var BACK_GROUPS = ['Dos', 'Triceps', 'Ischio-jambiers', 'Fessiers'];
+Corps.exoMuscles = function (nom, groupe) {
+  for (var i = 0; i < EXO_MUS.length; i++) if (EXO_MUS[i][0].test(nom || '')) return { p: EXO_MUS[i][1], s: EXO_MUS[i][2] };
+  return { p: groupe ? [groupe] : [], s: [] };
+};
+Corps.exoSvg = function (nom, groupe) {
+  var m = Corps.exoMuscles(nom, groupe), back = m.p.some(function (g) { return BACK_GROUPS.indexOf(g) >= 0; }) || (m.p[0] === 'Épaules' && m.s.indexOf('Dos') >= 0);
+  var list = back ? BODY_BACK : BODY_FRONT;
+  return '<svg viewBox="30 4 140 244" role="img" aria-label="Muscles ciblés : ' + esc(m.p.join(', ')) + '">' + BODY_BASE + list.map(function (x) {
+    var st = m.p.indexOf(x[0]) >= 0 ? 'fill:var(--accent)' : m.s.indexOf(x[0]) >= 0 ? 'fill:var(--accent);fill-opacity:.4' : 'fill:#4a3e44';
+    return '<' + x[1] + ' class="m" ' + x[2] + ' style="' + st + '"/>';
+  }).join('') + '</svg>';
+};
+Training.thumb = function (ex, g) {
+  if (ex && ex.img) return '<img class="exo-img" src="' + ex.img + '" alt="">';
+  return '<div class="exo-fig">' + Corps.exoSvg(ex ? ex.nom : '', g || (ex && ex.groupe)) + '</div>';
+};
