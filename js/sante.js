@@ -24,6 +24,8 @@ var Sante = {
   tags: function (nom) { var k = Sante.norm(nom); for (var i = 0; i < EXO_STRESS.length; i++) if (EXO_STRESS[i][0].test(k)) return EXO_STRESS[i][1]; return []; },
   fromText: function (txt) { var k = Sante.norm(txt), out = []; Object.keys(LIM_MOTS).forEach(function (t) { if (LIM_MOTS[t].test(k)) out.push(t); }); return out; },
   active: function (d) { var a = (d.limites || []).slice(); Sante.fromText(d.limiteTxt || '').forEach(function (t) { if (a.indexOf(t) < 0) a.push(t); }); return a; },
+  isExcl: function (nom, d) { var k = Sante.norm(nom); return (d.exclus || []).some(function (x) { return Sante.norm(x) === k; }); },
+  okLim: function (nom, d) { var act = Sante.active(d); return !Sante.tags(nom).some(function (t) { return act.indexOf(t) >= 0; }); },
   allowed: function (nom, d) {
     var k = Sante.norm(nom); if ((d.exclus || []).some(function (x) { return Sante.norm(x) === k; })) return false;
     var act = Sante.active(d); return !Sante.tags(nom).some(function (t) { return act.indexOf(t) >= 0; });
