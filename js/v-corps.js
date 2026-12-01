@@ -207,6 +207,11 @@ Training.thumb = function (ex, g) {
   return '<div class="exo-fig">' + Corps.exoSvg(nom, gr) + '</div>';
 };
 App.act['exo.view'] = function (el) {
-  var nom = el.dataset.n, gr = el.dataset.g, m = Corps.exoMuscles(nom, gr);
-  openModal('<div class="dlg-b exo-view">' + ExoImg.html(nom, 'lg') + '<div class="exo-view-m"><div class="exo-fig lg">' + Corps.exoSvg(nom, gr) + '</div><div><b>Muscles ciblés</b><p>' + esc(m.p.join(', ')) + '</p>' + (m.s.length ? '<small class="muted">Secondaires : ' + esc(m.s.join(', ')) + '</small>' : '') + '</div></div><small class="muted">Illustrations générées par IA (CC0). Vérifie la technique auprès d’un coach.</small></div>', { title: nom, noFocus: true });
+  var nom = el.dataset.n, gr = el.dataset.g, m = Corps.exoMuscles(nom, gr), t = Sante.tip(nom), st = Sante.tags(nom), mine = Sante.mine(), hit = st.filter(function (x) { return mine.indexOf(x) >= 0; });
+  openModal('<div class="dlg-b exo-view">' + ExoImg.html(nom, 'lg') +
+    (hit.length ? '<div class="exo-warn"><b>Attention</b> : cet exercice sollicite ' + hit.map(Sante.label).join(', ') + ', une zone que tu m’as signalée. Évite-le ou remplace-le dans ton programme.</div>' : '') +
+    (t ? '<div class="exo-how"><b>Comment faire</b><p>' + esc(t.how) + '</p>' + (t.err ? '<b>Erreur à éviter</b><p>' + esc(t.err) + '</p>' : '') + '</div>' : '') +
+    '<div class="exo-view-m"><div class="exo-fig lg">' + Corps.exoSvg(nom, gr) + '</div><div><b>Muscles ciblés</b><p>' + esc(m.p.join(', ')) + '</p>' + (m.s.length ? '<small class="muted">Secondaires : ' + esc(m.s.join(', ')) + '</small>' : '') + '</div></div>' +
+    (st.length ? '<small class="muted">À ménager en cas de douleur : ' + st.map(Sante.label).join(', ') + '.</small>' : '') +
+    '<small class="muted">Illustrations générées par IA (CC0). En cas de douleur, arrête et demande l’avis d’un coach ou d’un professionnel de santé.</small></div>', { title: nom, noFocus: true });
 };

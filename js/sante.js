@@ -1,0 +1,112 @@
+'use strict';
+/* ============ Limites physiques, niveaux et conseils d'exécution ============ */
+var LIMITES = [
+  ['dos', 'Dos', 'Bas du dos, hernie, sciatique'], ['nuque', 'Nuque', 'Cervicales, trapèzes'], ['epaule', 'Épaules', 'Tendinite, instabilité'],
+  ['coude', 'Coudes', 'Épicondylite, tendinite'], ['poignet', 'Poignets', 'Poignets, mains'], ['hanche', 'Hanches', 'Douleur ou raideur'],
+  ['genou', 'Genoux', 'Ménisque, ligaments, douleur'], ['cheville', 'Chevilles, pieds', 'Entorse, fracture, fragilité'], ['coeur', 'Cœur, tension', 'Cœur, tension, essoufflement facile']
+];
+var LIM_MOTS = { dos: /dos|lombaire|hernie|sciatique|vertebre/, nuque: /nuque|cervical|cou\b/, epaule: /epaule|coiffe|clavicule/, coude: /coude|epicondyl/, poignet: /poignet|main\b|mains\b/, hanche: /hanche|bassin/, genou: /genou|menisque|rotule|ligament/, cheville: /cheville|pied|talon|achille|entorse|fracture/, coeur: /coeur|tension|cardiaque|essouffl|asthme/ };
+/* Articulations sollicitées par exercice (nom normalisé sans accents) */
+var EXO_STRESS = [
+  [/squat bulgare|bulgarian/, ['genou', 'cheville', 'hanche']], [/hack/, ['genou', 'cheville']], [/squat barre|squat avant|back squat/, ['genou', 'cheville', 'hanche', 'dos', 'nuque']],
+  [/squat|goblet/, ['genou', 'cheville', 'hanche']], [/fente|lunge/, ['genou', 'cheville', 'hanche']], [/leg extension/, ['genou']], [/mollet|calf/, ['cheville']],
+  [/souleve|deadlift|good.?morning/, ['dos']], [/rowing barre|bent.?over/, ['dos']], [/superman/, ['dos']], [/russian/, ['dos']],
+  [/developpe militaire|overhead press/, ['epaule', 'dos', 'nuque']], [/developpe epaules|shoulder press/, ['epaule']], [/elevations? lat|lateral raise/, ['epaule']],
+  [/pompes? pike|pike/, ['epaule', 'poignet']], [/diamant/, ['coude', 'poignet']], [/pompe|push.?up/, ['poignet']], [/dips/, ['epaule', 'coude', 'poignet']],
+  [/developpe (incline|decline)/, ['epaule']], [/ecartes?|pec.?deck/, ['epaule']], [/barre au front|skull/, ['coude']], [/extension nuque/, ['coude', 'epaule']],
+  [/curl.*ez|curl inverse|curl poignet|wrist curl/, ['poignet', 'coude']], [/traction|pull.?up/, ['epaule', 'coude']], [/shrug/, ['nuque']],
+  [/gainage|planche|plank/, ['poignet']], [/releve de jambes/, ['epaule', 'dos']], [/abduction/, ['hanche']], [/crunch(?! poulie)/, ['nuque']]
+];
+/* Version plus simple d'un exercice technique, pour les débutants (salle) */
+var ONB_EASY = { 'Squat barre': 'Presse à cuisses', 'Rowing barre': 'Tirage horizontal poulie', 'Développé militaire barre': 'Développé épaules haltères', 'Soulevé de terre roumain': 'Leg curl allongé', 'Tractions': 'Tirage vertical', 'Dips': 'Extension poulie haute', 'Développé couché barre': 'Développé couché haltères', 'Relevé de jambes suspendu': 'Crunch poulie haute' };
+var Sante = {
+  norm: function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); },
+  tags: function (nom) { var k = Sante.norm(nom); for (var i = 0; i < EXO_STRESS.length; i++) if (EXO_STRESS[i][0].test(k)) return EXO_STRESS[i][1]; return []; },
+  fromText: function (txt) { var k = Sante.norm(txt), out = []; Object.keys(LIM_MOTS).forEach(function (t) { if (LIM_MOTS[t].test(k)) out.push(t); }); return out; },
+  active: function (d) { var a = (d.limites || []).slice(); Sante.fromText(d.limiteTxt || '').forEach(function (t) { if (a.indexOf(t) < 0) a.push(t); }); return a; },
+  allowed: function (nom, d) {
+    var k = Sante.norm(nom); if ((d.exclus || []).some(function (x) { return Sante.norm(x) === k; })) return false;
+    var act = Sante.active(d); return !Sante.tags(nom).some(function (t) { return act.indexOf(t) >= 0; });
+  },
+  label: function (t) { var l = LIMITES.filter(function (x) { return x[0] === t; })[0]; return l ? l[1].toLowerCase() : t; },
+  mine: function () { var p = db.profile || {}; return Sante.active({ limites: p.limites || [], limiteTxt: p.limiteTxt || '' }); },
+  /* Conseils d'exécution : « comment faire | erreur à éviter » */
+  tips: {
+    'ab-wheel-rollout': 'À genoux, mains sur la roue, ventre serré. Roule vers l’avant sans creuser le dos, puis reviens en contractant les abdos.|Creuser le bas du dos. Réduis l’amplitude si ça tire.',
+    'alternating-dumbbell-curl': 'Debout, coudes collés au corps. Monte un haltère en tournant la paume vers le haut, redescends lentement, puis l’autre bras.|Balancer le buste pour monter la charge.',
+    'arnold-press': 'Assis, haltères devant toi, paumes vers toi. Monte en tournant les paumes vers l’avant jusqu’à bras tendus, puis redescends.|Cambrer le dos. Prends plus léger.',
+    'bench-press': 'Allongé, omoplates serrées, pieds au sol. Descends la barre vers le milieu des pecs, coudes à 45°, puis pousse.|Rebondir sur la poitrine, décoller les fessiers. Demande une pareuse.',
+    'bent-over-row': 'Buste penché, dos plat, barre devant les genoux. Tire vers le nombril en serrant les omoplates, redescends contrôlé.|Arrondir le dos ou prendre de l’élan.',
+    'biceps-curl': 'Coudes fixes le long du corps. Monte les haltères, serre le biceps, redescends en 2 secondes.|Balancer le buste.',
+    'bodyweight-squat': 'Pieds largeur d’épaules. Descends comme pour t’asseoir, talons au sol, genoux dans l’axe des pieds, puis remonte.|Genoux qui rentrent vers l’intérieur.',
+    'bulgarian-split-squat': 'Pied arrière posé sur un banc. Descends à la verticale sur la jambe avant, puis remonte en poussant dans le talon.|Pied avant trop près : le genou part trop en avant.',
+    'cable-crossover': 'Poulies hautes, un pas en avant. Ramène les mains devant toi en arc, coudes légèrement fléchis, pecs contractés.|Tirer avec les bras au lieu des pecs.',
+    'cable-crunch': 'À genoux face à la poulie haute, corde derrière la tête. Enroule le buste vers les genoux en contractant les abdos.|Tirer avec les bras, bouger les hanches.',
+    'cable-curl': 'Face à la poulie basse, coudes fixes. Monte la barre, serre, redescends lentement.|Se pencher en arrière pour monter.',
+    'cable-kickback': 'Sangle à la cheville, face à la poulie. Pousse la jambe vers l’arrière en serrant le fessier, sans cambrer.|Balancer la jambe avec élan.',
+    'calf-raises': 'Debout, monte sur la pointe des pieds au maximum, marque 1 seconde, redescends lentement.|Rebondir sans amplitude.',
+    'close-grip-bench-press': 'Comme le développé couché, mains à largeur d’épaules, coudes près du corps. Travaille surtout les triceps.|Mains trop proches : poignets en tension.',
+    'crunches': 'Allongé, genoux fléchis. Décolle les épaules en enroulant le buste, expire en haut, redescends doucement.|Tirer sur la nuque avec les mains.',
+    'deadlift': 'Barre contre les jambes, dos plat, poitrine haute. Pousse le sol avec les jambes puis redresse les hanches, barre collée au corps.|Dos arrondi. Commence très léger.',
+    'decline-bench-press': 'Allongé sur banc décliné, omoplates serrées. Descends la barre vers le bas des pecs, puis pousse.|Rebondir ; charge trop lourde sans pareur.',
+    'decline-push-up': 'Pieds sur un banc, corps gainé en ligne. Descends la poitrine entre les mains, puis pousse.|Laisser les hanches s’affaisser.',
+    'diamond-push-up': 'Mains rapprochées en losange, coudes près du corps. Descends contrôlé, puis pousse.|Poignets douloureux : écarte un peu les mains.',
+    'dips': 'Sur barres parallèles, bras tendus. Descends jusqu’à environ 90° aux coudes, puis pousse.|Épaules vers les oreilles, descendre trop bas.',
+    'dumbbell-chest-press': 'Allongé, un haltère par main au niveau des pecs. Pousse vers le haut sans claquer les haltères, redescends lentement.|Coudes trop écartés à 90°.',
+    'dumbbell-fly': 'Allongé, bras légèrement fléchis. Ouvre en arc jusqu’à sentir l’étirement des pecs, puis referme.|Descendre trop bas, épaules en danger.',
+    'dumbbell-lunge': 'Fais un grand pas, descends le genou arrière près du sol, genou avant au-dessus du pied, puis pousse pour revenir.|Genou avant qui dépasse trop ou rentre vers l’intérieur.',
+    'dumbbell-row': 'Une main et un genou sur le banc, dos plat. Tire l’haltère vers la hanche, coude près du corps, redescends contrôlé.|Tourner le buste pour monter la charge.',
+    'dumbbell-shoulder-press': 'Assis dos appuyé, haltères au niveau des épaules. Pousse vers le haut sans cambrer, redescends lentement.|Cambrer le dos ou coudes trop en arrière.',
+    'ez-bar-curl': 'Mains sur les parties inclinées de la barre, coudes fixes. Monte, serre, redescends en 2 secondes.|Balancer le buste.',
+    'face-pulls': 'Poulie à hauteur du visage, corde. Tire vers le front en écartant les mains, coudes hauts, serre les omoplates.|Charge trop lourde, buste qui part en arrière.',
+    'farmers-walk': 'Un haltère lourd dans chaque main, épaules basses, dos droit. Marche à pas courts en gardant le buste gainé.|Se pencher d’un côté.',
+    'front-raises': 'Debout, monte les haltères devant toi jusqu’à hauteur des épaules, bras presque tendus, redescends lentement.|Balancer le buste.',
+    'front-squat': 'Barre sur l’avant des épaules, coudes hauts. Descends droit, talons au sol, puis remonte.|Coudes qui tombent, buste qui bascule.',
+    'glute-bridge': 'Allongé, pieds à plat, genoux fléchis. Monte les hanches en serrant les fessiers, marque 1 seconde, redescends.|Cambrer le bas du dos en haut.',
+    'goblet-squat': 'Un haltère tenu contre la poitrine. Descends droit, coudes entre les genoux, talons au sol, puis remonte.|Talons qui décollent.',
+    'good-morning': 'Barre légère sur les épaules, genoux légèrement fléchis. Penche le buste en poussant les hanches en arrière, dos plat, puis reviens.|Arrondir le dos. Commence très léger.',
+    'hack-squat': 'Dos calé contre le dossier, pieds à largeur d’épaules. Descends en contrôle puis pousse dans les talons.|Verrouiller violemment les genoux en haut.',
+    'hammer-curls': 'Paumes face à face, coudes fixes. Monte l’haltère comme un marteau, redescends lentement.|Balancer le buste.',
+    'hanging-leg-raise': 'Suspendu à la barre, monte les jambes ou les genoux en enroulant le bassin, redescends sans balancer.|Se balancer. Plie les genoux si c’est trop dur.',
+    'hip-abduction-machine': 'Assis, dos calé. Écarte les cuisses en poussant contre les coussins, reviens lentement.|Charge trop lourde avec élan.',
+    'hip-thrusts': 'Haut du dos sur un banc, pieds à plat. Monte les hanches en serrant les fessiers jusqu’à l’alignement épaules-genoux, redescends.|Cambrer le bas du dos en haut.',
+    'incline-bench-press': 'Banc incliné à 30 à 45°, omoplates serrées. Descends la barre vers le haut des pecs, puis pousse.|Banc trop incliné : les épaules prennent tout.',
+    'incline-dumbbell-fly': 'Banc incliné, bras légèrement fléchis. Ouvre en arc, sens l’étirement, referme en serrant les pecs.|Descendre trop bas.',
+    'incline-dumbbell-press': 'Banc incliné à 30 à 45°. Pousse les haltères vers le haut, redescends lentement au niveau des pecs.|Coudes trop écartés.',
+    'inverted-row': 'Allongé sous une barre basse, corps gainé en ligne. Tire la poitrine vers la barre, serre les omoplates, redescends.|Hanches qui s’affaissent.',
+    'lat-pulldown': 'Assis, cuisses calées. Tire la barre vers le haut de la poitrine en abaissant les coudes, remonte lentement.|Se pencher en arrière, tirer derrière la nuque.',
+    'lateral-raises': 'Debout, légèrement penché en avant. Monte les haltères sur les côtés jusqu’aux épaules, coudes légèrement fléchis, redescends lentement.|Charge trop lourde, balancer le corps.',
+    'leg-curl': 'Allongé ou assis, rouleau sur les chevilles. Fléchis les jambes en serrant les ischios, reviens lentement.|Hanches qui se soulèvent.',
+    'leg-extension': 'Assis, dos calé, rouleau sur les chevilles. Tends les jambes, serre les cuisses 1 seconde, redescends lentement.|Donner un coup sec. Évite les charges max si genoux fragiles.',
+    'leg-press': 'Dos et bassin plaqués, pieds largeur d’épaules. Descends jusqu’à environ 90°, puis pousse sans verrouiller les genoux.|Bassin qui décolle, genoux qui rentrent.',
+    'leg-press-calf-raise': 'Sur la presse, pointes de pieds sur le bas de la plateforme. Pousse sur les orteils, puis laisse remonter les talons.|Verrouiller violemment les genoux.',
+    'neutral-grip-pull-up': 'Prise neutre, paumes face à face. Tire jusqu’au menton au-dessus de la barre, redescends bras tendus en contrôle.|Balancer le corps.',
+    'overhead-press': 'Debout, barre au niveau des clavicules. Pousse au-dessus de la tête en serrant les fessiers et abdos, redescends.|Cambrer le bas du dos.',
+    'overhead-triceps-extension': 'Un haltère à deux mains derrière la tête, coudes vers le haut. Tends les bras, redescends lentement.|Coudes qui s’écartent.',
+    'pec-deck': 'Assis, dos calé, coudes à hauteur des épaules. Ramène les bras devant toi en serrant les pecs, reviens lentement.|Épaules qui partent vers l’avant.',
+    'pike-push-up': 'Hanches hautes en V inversé. Descends la tête vers le sol entre les mains, puis pousse.|Se mettre trop à plat.',
+    'plank': 'Appui sur les avant-bras, corps en ligne de la tête aux talons, ventre et fessiers serrés. Tiens la position en respirant.|Laisser le bas du dos se creuser.',
+    'preacher-curl': 'Bras posés sur le pupitre. Monte la charge, serre le biceps, redescends sans tendre complètement le coude.|Balancer pour remonter.',
+    'pull-up': 'Prise un peu plus large que les épaules. Tire jusqu’au menton au-dessus de la barre, redescends bras tendus en contrôle.|Balancer le corps. Utilise un élastique si trop dur.',
+    'push-up': 'Mains sous les épaules, corps gainé. Descends la poitrine près du sol, coudes à 45°, puis pousse. Sur les genoux si trop dur.|Hanches qui s’affaissent, coudes grands ouverts.',
+    'rear-delt-fly': 'Penché en avant, dos plat. Écarte les haltères sur les côtés, coudes légèrement fléchis, serre les omoplates.|Prendre de l’élan.',
+    'reverse-curl': 'Prise pronation (paumes vers le bas), coudes fixes. Monte la barre, redescends lentement.|Charge trop lourde pour les poignets.',
+    'reverse-lunge': 'Recule d’un grand pas, descends le genou arrière près du sol, puis pousse dans le pied avant pour revenir.|Buste penché, genou avant qui rentre.',
+    'romanian-deadlift': 'Jambes presque tendues, dos plat. Pousse les hanches vers l’arrière en descendant la barre le long des cuisses, puis reviens.|Arrondir le dos.',
+    'russian-twists': 'Assis, buste légèrement incliné en arrière. Tourne le buste d’un côté puis de l’autre en gardant le dos droit.|Aller trop vite avec le dos rond.',
+    'seated-cable-row': 'Assis, dos droit. Tire la poignée vers le ventre en serrant les omoplates, reviens bras tendus en contrôle.|Se balancer d’avant en arrière.',
+    'seated-calf-raise': 'Assis, genoux sous le coussin. Monte sur les pointes, marque 1 seconde, redescends lentement.|Rebondir.',
+    'seated-leg-curl': 'Assis, rouleau derrière les chevilles. Fléchis les jambes vers l’arrière, serre, reviens lentement.|Décoller les fessiers du siège.',
+    'shrugs': 'Debout, haltères le long du corps. Monte les épaules vers les oreilles, marque 1 seconde, redescends.|Faire des rotations d’épaules.',
+    'single-leg-glute-bridge': 'Allongé, une jambe tendue. Monte les hanches avec l’autre jambe en serrant le fessier, redescends.|Bassin qui bascule d’un côté.',
+    'skull-crushers': 'Allongé, barre au-dessus du front. Plie les coudes pour descendre vers le front, puis tends les bras.|Coudes qui s’écartent.',
+    'squat': 'Barre sur le haut des trapèzes, pieds largeur d’épaules. Descends jusqu’aux cuisses parallèles, dos droit, genoux dans l’axe, puis remonte.|Dos arrondi, talons qui décollent. Commence à vide.',
+    'standing-calf-raise-machine': 'Épaules sous les coussins, pointes sur la plateforme. Monte sur les orteils, marque 1 seconde, redescends bien bas.|Rebondir.',
+    'straight-arm-pulldown': 'Face à la poulie haute, bras presque tendus. Tire la barre vers les cuisses en contractant le dos, reviens lentement.|Plier les coudes.',
+    'sumo-deadlift': 'Pieds très écartés, mains entre les jambes, dos plat. Pousse le sol, redresse les hanches, barre près du corps.|Genoux qui rentrent, dos arrondi.',
+    'superman': 'Allongé sur le ventre, bras devant. Lève bras et jambes en serrant dos et fessiers, marque 1 seconde, redescends.|Lever la tête et cambrer fort.',
+    'tricep-pushdowns': 'Debout face à la poulie haute, coudes collés. Pousse vers le bas jusqu’à bras tendus, remonte lentement.|Coudes qui bougent, buste penché.',
+    'wrist-curl': 'Avant-bras posés sur les cuisses, paumes vers le haut. Monte la charge avec les poignets, redescends lentement.|Charge trop lourde.'
+  },
+  tip: function (nom) { var id = typeof ExoImg !== 'undefined' ? ExoImg.id(nom) : null, t = id && Sante.tips[id]; if (!t) return null; var p = t.split('|'); return { how: p[0], err: p[1] || '' }; }
+};
