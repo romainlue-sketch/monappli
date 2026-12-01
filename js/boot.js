@@ -8,6 +8,7 @@
   if (!location.hash) location.hash = '#/dashboard';
   App.renderDay = today();
   render();
+  if (!db.profile.onboarded) Onb.start();
   setInterval(tick, 500);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;

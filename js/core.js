@@ -66,14 +66,15 @@ function seedExercises() {
 }
 function newDB() {
   return {
-    v: 1,
-    profile: { nom: '', sexe: 'homme', age: null, taille: null, poidsDepart: null, poidsObjectif: null, dateDepart: null, seancesSemaine: 4, niveau: '', objectif: 'maintien', kcal: null, prot: null, gluc: null, lip: null, fib: null, pas: 10000, unites: { poids: 'kg', longueur: 'cm' }, accent: 'vert', logo: 'haltere', logoImg: '' },
+    v: 1, ui2: 1,
+    profile: { nom: '', sexe: 'homme', age: null, taille: null, poidsDepart: null, poidsObjectif: null, dateDepart: null, seancesSemaine: 4, niveau: '', objectif: 'maintien', kcal: null, prot: null, gluc: null, lip: null, fib: null, pas: 10000, unites: { poids: 'kg', longueur: 'cm' }, accent: 'rouge', logo: 'haltere', logoImg: '', onboarded: false, objectifPhysique: '', lieu: '', dureeSeance: 60 },
     weights: [], measures: [], measureTypes: [], programs: [], exercises: seedExercises(), sessions: [], foodItems: [], nutrition: [], savedMeals: [], activity: [], goals: [], restDays: [], currentSession: null
   };
 }
 function migrate(d) {
   var base = newDB();
   if (!d || typeof d !== 'object') return base;
+  if (!d.ui2 && d.profile) { d.profile.accent = 'rouge'; d.profile.onboarded = true; d.ui2 = 1; }
   Object.keys(base).forEach(function (k) { if (d[k] === undefined) d[k] = base[k]; });
   Object.keys(base.profile).forEach(function (k) { if (d.profile[k] === undefined) d.profile[k] = base.profile[k]; });
   if (!d.profile.unites) d.profile.unites = base.profile.unites;
@@ -293,7 +294,7 @@ App.act['rest.add'] = function (el) { if (App.rest && !App.rest.done) { App.rest
 App.act['rest.stop'] = function () { stopRest(); };
 
 /* ---------- navigation ---------- */
-var NAV = [['dashboard', 'Tableau de bord', 'home'], ['poids', 'Poids', 'scale'], ['mesures', 'Mensurations', 'ruler'], ['training', 'Entraînement', 'dumbbell'], ['nutrition', 'Nutrition', 'utensils'], ['calc', 'Calculateur', 'calc'], ['activite', 'Activité', 'steps'], ['objectifs', 'Objectifs', 'target'], ['calendrier', 'Calendrier', 'calendar'], ['bilans', 'Bilans et rapports', 'chart'], ['reglages', 'Paramètres', 'sliders']];
+var NAV = [['dashboard', 'Tableau de bord', 'home'], ['poids', 'Poids', 'scale'], ['mesures', 'Mensurations', 'ruler'], ['training', 'Entraînement', 'dumbbell'], ['corps', 'Corps et force', 'trend'], ['nutrition', 'Nutrition', 'utensils'], ['calc', 'Calculateur', 'calc'], ['activite', 'Activité', 'steps'], ['objectifs', 'Objectifs', 'target'], ['calendrier', 'Calendrier', 'calendar'], ['bilans', 'Bilans et rapports', 'chart'], ['reglages', 'Paramètres', 'sliders']];
 var TAB_MAIN = ['dashboard', 'training', 'nutrition', 'poids'];
 function go(path) { if (location.hash === '#/' + path) render(); else location.hash = '#/' + path; }
 function parseHash() {
@@ -314,14 +315,14 @@ function logoHtml(size, force) {
   size = size || 32; var p = db ? db.profile : { logo: 'haltere', logoImg: '' }, k = force || p.logo || 'haltere';
   if (k === 'custom' && p.logoImg && !force) return '<img class="logo" src="' + p.logoImg + '" width="' + size + '" height="' + size + '" alt="Logo" style="border-radius:' + Math.round(size * 0.24) + 'px;object-fit:cover">';
   var l = LOGOS.filter(function (x) { return x[0] === k; })[0] || LOGOS[0];
-  return '<svg class="logo" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-label="Logo"><rect width="48" height="48" rx="11" fill="var(--accent)"/><g fill="#04120a">' + l[2] + '</g></svg>';
+  return '<svg class="logo" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-label="Logo"><rect width="48" height="48" rx="11" fill="var(--accent)"/><g fill="var(--on-accent,#04120a)">' + l[2] + '</g></svg>';
 }
 function updateIcons() {
   var p = db.profile, key = p.logo + '|' + (p.logoImg ? p.logoImg.length : 0) + '|' + p.accent;
   if (App.iconKey === key) return; App.iconKey = key;
   var src, l = LOGOS.filter(function (x) { return x[0] === p.logo; })[0] || LOGOS[0];
   if (p.logo === 'custom' && p.logoImg) src = p.logoImg;
-  else src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + (p.accent === 'bleu' ? '#3b82f6' : '#22c55e') + '"/><g fill="#04120a" transform="translate(6 6) scale(.75)">' + l[2] + '</g></svg>');
+  else src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + (p.accent === 'bleu' ? '#3b82f6' : p.accent === 'rouge' ? '#ef2d3c' : '#22c55e') + '"/><g fill="' + (p.accent === 'rouge' ? '#fff' : '#04120a') + '" transform="translate(6 6) scale(.75)">' + l[2] + '</g></svg>');
   var img = new Image();
   img.onload = function () {
     var cv = document.createElement('canvas'); cv.width = cv.height = 180; var x = cv.getContext('2d');
@@ -345,7 +346,7 @@ function render() {
   if (!db) return;
   var r = parseHash(), v = App.views[r.name] || App.views.dashboard; if (!App.views[r.name]) r.name = 'dashboard';
   var key = r.name + '/' + r.sub, keep = App.lastKey === key ? window.scrollY : 0; App.lastKey = key; App.route = r;
-  document.documentElement.setAttribute('data-accent', db.profile.accent === 'bleu' ? 'bleu' : 'vert');
+  document.documentElement.setAttribute('data-accent', (db.profile.accent === 'bleu' || db.profile.accent === 'rouge') ? db.profile.accent : 'vert');
   var root = $('#view');
   Charts.reset();
   try { root.innerHTML = v.render(r); } catch (e) { console.error(e); root.innerHTML = card('Erreur d’affichage', '<p>Cette page n’a pas pu s’afficher : ' + esc(e.message) + '</p><p class="muted">Tes données ne sont pas touchées.</p>' + btn('Retour à l’accueil', 'go', { data: { to: 'dashboard' } })); }

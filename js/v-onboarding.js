@@ -1,0 +1,142 @@
+'use strict';
+/* ============ Présentation au premier lancement + génération du plan ============ */
+var ONB_CAND = {
+  'Pectoraux': { salle: ['Développé couché barre', 'Développé incliné haltères', 'Pec deck', 'Écartés poulie vis-à-vis'], materiel: ['Développé couché haltères', 'Développé incliné haltères', 'Pompes'], sans: ['Pompes', 'Pompes déclinées', 'Dips'] },
+  'Dos': { salle: ['Tractions', 'Rowing barre', 'Tirage vertical', 'Tirage horizontal poulie'], materiel: ['Rowing haltère un bras', 'Tractions', 'Soulevé de terre roumain'], sans: ['Rowing inversé', 'Superman'] },
+  'Épaules': { salle: ['Développé militaire barre', 'Élévations latérales', 'Face pull', 'Oiseau haltères'], materiel: ['Développé épaules haltères', 'Élévations latérales', 'Oiseau haltères'], sans: ['Pompes pike', 'Pompes'] },
+  'Biceps': { salle: ['Curl barre EZ', 'Curl marteau', 'Curl pupitre'], materiel: ['Curl haltères alterné', 'Curl marteau'], sans: [] },
+  'Triceps': { salle: ['Extension poulie haute', 'Barre au front', 'Dips'], materiel: ['Extension nuque haltère', 'Dips'], sans: ['Pompes diamant', 'Dips'] },
+  'Quadriceps': { salle: ['Squat barre', 'Presse à cuisses', 'Leg extension', 'Fentes marchées'], materiel: ['Squat goblet haltère', 'Squat bulgare', 'Fentes marchées'], sans: ['Squat au poids du corps', 'Squat bulgare', 'Fentes marchées'] },
+  'Ischio-jambiers': { salle: ['Soulevé de terre roumain', 'Leg curl allongé'], materiel: ['Soulevé de terre roumain'], sans: ['Pont fessier unilatéral'] },
+  'Fessiers': { salle: ['Hip thrust', 'Fentes arrière'], materiel: ['Hip thrust', 'Fentes arrière'], sans: ['Pont fessier', 'Fentes arrière'] },
+  'Mollets': { salle: ['Mollets debout machine', 'Mollets assis'], materiel: ['Mollets debout au poids du corps'], sans: ['Mollets debout au poids du corps'] },
+  'Abdominaux': { salle: ['Relevé de jambes suspendu', 'Crunch poulie haute', 'Gainage planche'], materiel: ['Crunch', 'Gainage planche', 'Russian twist'], sans: ['Crunch', 'Gainage planche', 'Russian twist'] }
+};
+var ONB_DAYS = {
+  push: ['Push (pecs, épaules, triceps)', 'Haut du corps', [['Pectoraux', 2], ['Épaules', 2], ['Triceps', 2]]],
+  pull: ['Pull (dos, biceps)', 'Haut du corps', [['Dos', 3], ['Biceps', 2], ['Abdominaux', 1]]],
+  legs: ['Jambes', 'Bas du corps', [['Quadriceps', 2], ['Ischio-jambiers', 1], ['Fessiers', 1], ['Mollets', 1], ['Abdominaux', 1]]],
+  upper: ['Haut du corps', 'Haut du corps', [['Pectoraux', 1], ['Dos', 2], ['Épaules', 1], ['Biceps', 1], ['Triceps', 1]]],
+  full: ['Corps entier', 'Corps entier', [['Quadriceps', 1], ['Pectoraux', 1], ['Dos', 1], ['Épaules', 1], ['Ischio-jambiers', 1], ['Abdominaux', 1]]]
+};
+var ONB_SPLIT = { 2: ['full', 'full'], 3: ['full', 'full', 'full'], 4: ['upper', 'legs', 'upper', 'legs'], 5: ['push', 'pull', 'legs', 'upper', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] };
+var ONB_WEEK = { 2: 'Lundi, Jeudi', 3: 'Lundi, Mercredi, Vendredi', 4: 'Lundi, Mardi, Jeudi, Vendredi', 5: 'Lundi, Mardi, Mercredi, Vendredi, Samedi', 6: 'Lundi au Samedi' };
+var ONB_GROUP_OF = {};
+Object.keys(ONB_CAND).forEach(function (g) { Object.keys(ONB_CAND[g]).forEach(function (l) { ONB_CAND[g][l].forEach(function (n) { ONB_GROUP_OF[n] = g; }); }); });
+
+var Onb = {
+  OBJ: [['masse', 'Prendre du muscle', 'Gagner du volume, remplir le t-shirt', 'dumbbell'], ['perte', 'Perdre du gras', 'Se sécher et garder le muscle', 'trend'], ['force', 'Devenir plus fort', 'Monter les charges sur les gros mouvements', 'target'], ['sante', 'Rester en forme', 'Bouger régulièrement, meilleure santé', 'steps']],
+  ACT: [['1.2', 'Sédentaire', 'Je marche un peu chaque jour, sans vrai sport'], ['1.375', 'Légèrement actif', '1 à 3 séances de sport par semaine'], ['1.55', 'Modérément actif', '3 à 5 séances par semaine'], ['1.725', 'Très actif', '6 à 7 séances par semaine'], ['1.9', 'Extrêmement actif', 'Travail physique et sport en plus']],
+  LIEU: [['salle', 'Salle de sport', 'Machines, barres, poulies', 'dumbbell'], ['materiel', 'Maison avec matériel', 'Haltères, kettlebell, barre de traction', 'home'], ['sans', 'Maison sans matériel', 'Poids du corps uniquement', 'home']],
+  MORPHO: [['maigre', 'Maigre', 'Peu de masse'], ['moyenne', 'Moyenne', 'Corps standard'], ['enveloppee', 'Enveloppée', 'Plus de graisse'], ['muscle', 'Musclée', 'Déjà de la masse']],
+  CIBLE: [['sec', 'Sec et dessiné', 'Athlétique, peu de gras'], ['muscle', 'Musclé', 'Volume visible'], ['massif', 'Massif', 'Très gros volume'], ['sante', 'Équilibré', 'En forme, sans excès']],
+  state: null,
+  start: function () { Onb.state = { i: 0, d: { sexe: 'homme', age: '', nom: db.profile.nom || '', taille: db.profile.taille || 175, poids: weightNow() || 75, cible: null, seances: 4, duree: 60, activite: '1.375' } }; Onb.mount(); Onb.draw(); },
+  mount: function () { if (!$('#onb')) { var d = document.createElement('div'); d.id = 'onb'; d.className = 'onb'; document.body.appendChild(d); document.body.style.overflow = 'hidden'; } },
+  close: function () { var e = $('#onb'); if (e) e.remove(); document.body.style.overflow = ''; Onb.state = null; },
+  steps: function () {
+    var d = Onb.state.d;
+    var cards = function (list, k, cols) { return '<div class="' + (cols === 1 ? 'opt-list' : 'opt-grid') + '">' + list.map(function (o) { return '<button type="button" class="opt-card ' + (d[k] === o[0] ? 'on' : '') + '" data-act="onb.pick" data-k="' + k + '" data-v="' + o[0] + '">' + (o[3] ? '<span style="color:var(--accent)">' + icon(o[3], 26) + '</span>' : '') + '<span><b>' + o[1] + '</b><br><small class="muted">' + o[2] + '</small></span></button>'; }).join('') + '</div>'; };
+    var slider = function (k, min, max, step, unit) { return '<div class="big-val"><span id="bv">' + fmtN(d[k], step < 1 ? 1 : 0) + '</span> <small>' + unit + '</small></div><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + d[k] + '" data-inp="onb.slide" data-k="' + k + '" data-u="' + unit + '">'; };
+    var tw = d.poids, tc = d.cible == null ? d.poids : d.cible;
+    return [
+      { t: 'Bienvenue sur Muscu Lgrs', s: 'Réponds à quelques questions : je construis ton plan d’entraînement et tes objectifs. Tu pourras tout modifier ensuite.', h: '<div style="display:grid;place-items:center;margin:26px 0">' + logoHtml(120) + '</div><div class="opt-list"><div class="opt-card" style="cursor:default"><span><b>1 minute</b><br><small class="muted">Environ 12 questions</small></span></div><div class="opt-card" style="cursor:default"><span><b>Données privées</b><br><small class="muted">Tout reste sur ton téléphone</small></span></div></div>', ok: true, cta: 'Commencer' },
+      { t: 'On fait connaissance', s: 'Ces infos servent à calculer tes besoins.', h: '<div class="fld"><label>Prénom</label><input data-inp="onb.txt" data-k="nom" value="' + esc(d.nom) + '" autocomplete="off"></div><div class="fld"><label>Sexe</label>' + cards([['homme', 'Homme', ''], ['femme', 'Femme', '']], 'sexe') + '</div><div class="fld"><label>Âge</label><input data-inp="onb.txt" data-k="age" inputmode="numeric" value="' + esc(d.age) + '" placeholder="Ex. 21"></div>', ok: isNum(num(d.age)) && num(d.age) >= 12 && num(d.age) <= 100 },
+      { t: 'Quel est ton objectif principal ?', s: 'Le plan est adapté à ta réponse.', h: cards(Onb.OBJ, 'objectif'), ok: !!d.objectif },
+      { t: 'Quelle taille fais-tu ?', s: 'Pour calibrer tes besoins.', h: slider('taille', 140, 220, 1, 'cm'), ok: true },
+      { t: 'Quel est ton niveau d’activité ?', s: 'Hors séances de musculation.', h: '<div class="opt-list">' + Onb.ACT.map(function (o) { return '<button type="button" class="opt-card ' + (d.activite === o[0] ? 'on' : '') + '" data-act="onb.pick" data-k="activite" data-v="' + o[0] + '"><span><b>' + o[1] + '</b><br><small class="muted">' + o[2] + '</small></span></button>'; }).join('') + '</div>', ok: true },
+      { t: 'Où vas-tu t’entraîner ?', s: 'Le plan utilise le matériel dont tu disposes.', h: cards(Onb.LIEU, 'lieu', 1), ok: !!d.lieu },
+      { t: 'Quelle est ta morphologie actuelle ?', s: 'Une estimation suffit.', h: cards(Onb.MORPHO, 'morpho'), ok: !!d.morpho },
+      { t: 'Quel est ton poids actuel ?', s: 'Il sera enregistré comme première pesée.', h: slider('poids', 35, 180, 0.5, 'kg'), ok: true },
+      { t: 'Quel est ton poids cible ?', s: 'Tu pourras le changer plus tard.', h: '<div class="big-val"><span id="bv">' + fmtN(tc, 1) + '</span> <small>kg</small></div><input type="range" min="35" max="180" step="0.5" value="' + tc + '" data-inp="onb.slide" data-k="cible" data-u="kg"><p class="muted" id="bd" style="text-align:center;margin-top:10px">' + Onb.delta(tw, tc) + '</p>', ok: true, touch: 'cible' },
+      { t: 'Quelle morphologie souhaites-tu ?', s: 'Le physique que tu vises.', h: cards(Onb.CIBLE, 'voulu'), ok: !!d.voulu },
+      { t: 'Combien de séances par semaine ?', s: 'Choisis un rythme tenable. Mieux vaut 3 séances régulières que 6 abandonnées.', h: '<div class="big-val"><span id="bv">' + d.seances + '</span> <small>séances / semaine</small></div><div class="seg" style="margin-top:12px">' + [2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="' + (d.seances === n ? 'on' : '') + '" data-act="onb.set" data-k="seances" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div><div class="fld"><label>Durée d’une séance</label><div class="seg">' + [45, 60, 75, 90].map(function (n) { return '<button type="button" class="' + (d.duree === n ? 'on' : '') + '" data-act="onb.set" data-k="duree" data-v="' + n + '">' + n + ' min</button>'; }).join('') + '</div></div>', ok: true },
+      { t: 'Ton plan est prêt', s: '', h: Onb.planHtml(), ok: true, cta: 'Commencer avec ce plan', last: true }
+    ];
+  },
+  delta: function (a, b) { var x = b - a; return Math.abs(x) < 0.05 ? 'Maintien de ton poids actuel' : (x > 0 ? 'Prise de ' : 'Perte de ') + fmtN(Math.abs(x), 1) + ' kg par rapport à aujourd’hui'; },
+  draw: function () {
+    var st = Onb.state, e = $('#onb'); if (!st || !e) return;
+    var steps = Onb.steps(), s = steps[st.i], n = steps.length - 1;
+    e.innerHTML = '<div class="onb-top">' + (st.i > 0 ? '<button type="button" class="icon-btn" data-act="onb.back" aria-label="Retour">' + icon('left', 20) + '</button>' : '<span style="width:38px"></span>') + '<div class="onb-bar"><i style="width:' + Math.round(st.i / n * 100) + '%"></i></div><span class="muted" style="font-size:12px;min-width:38px;text-align:right">' + st.i + '/' + n + '</span></div><div class="onb-body"><h1>' + s.t + '</h1><p class="sub">' + s.s + '</p>' + s.h + '</div><div class="onb-foot"><button type="button" class="btn primary" data-act="onb.next" ' + (s.ok ? '' : 'disabled style="opacity:.45"') + '>' + (s.cta || 'Suivant') + '</button>' + (st.i === 0 ? '<button type="button" class="btn ghost" data-act="onb.skip" style="width:100%;justify-content:center;margin-top:8px">Passer, je configure moi-même</button>' : '') + '</div>';
+    e.scrollTop = 0;
+  },
+  ensureExo: function (nom, groupe) {
+    var ex = db.exercises.filter(function (x) { return x.nom.toLowerCase() === nom.toLowerCase(); })[0];
+    if (!ex) { ex = { id: uid(), nom: nom, groupe: groupe, img: '', note: '', custom: true }; db.exercises.push(ex); }
+    return ex;
+  },
+  plan: function (d) {
+    var kinds = ONB_SPLIT[d.seances] || ONB_SPLIT[3], budget = d.duree <= 45 ? 5 : d.duree <= 60 ? 6 : d.duree <= 75 ? 8 : 9, loc = d.lieu || 'salle';
+    var obj = d.objectif, ct = 0;
+    return kinds.map(function (k, di) {
+      var def = ONB_DAYS[k], used = {}, exos = [], rot = k === 'full' ? di : (di >= 3 ? 1 : 0);
+      def[2].forEach(function (pair) {
+        var g = pair[0], list = ONB_CAND[g][loc] || [], picked = 0;
+        if (!list.length) return;
+        for (var j = 0; j < list.length && picked < pair[1]; j++) {
+          var nom = list[(j + (picked === 0 ? rot : 0)) % list.length];
+          if (used[nom]) continue; used[nom] = 1; exos.push({ nom: nom, groupe: g }); picked++;
+        }
+      });
+      exos = exos.slice(0, budget).map(function (x, xi) {
+        var compound = xi < 2, series = obj === 'force' ? (compound ? 5 : 3) : obj === 'masse' ? (compound ? 4 : 3) : 3;
+        var reps = obj === 'force' ? (compound ? 5 : 8) : obj === 'masse' ? (compound ? 8 : 10) : obj === 'perte' ? 12 : 10;
+        var repos = obj === 'force' ? (compound ? 180 : 90) : obj === 'perte' ? 60 : (compound ? 120 : 75);
+        if (/Gainage/.test(x.nom)) { reps = 30; }
+        return { nom: x.nom, groupe: x.groupe, series: series, reps: reps, repos: repos };
+      });
+      var label = k === 'full' ? 'Corps entier ' + String.fromCharCode(65 + (di % 3)) : def[0];
+      return { nom: label, groupe: def[1], exos: exos };
+    });
+  },
+  targets: function (d) {
+    var objMap = { masse: 'masse', perte: 'perte', force: 'maintien', sante: 'maintien' };
+    return Calc.compute({ sexe: d.sexe, age: num(d.age), taille: d.taille, poids: d.poids, seances: d.seances, niveau: d.activite, objectif: objMap[d.objectif] || 'maintien', adj: Calc.ADJ[objMap[d.objectif] || 'maintien'], protKg: 2, lipKg: 0.9 });
+  },
+  planHtml: function () {
+    var d = Onb.state.d, plan = Onb.plan(d), r = Onb.targets(d), name = (d.nom ? esc(d.nom) + ', ' : '');
+    var tot = plan.reduce(function (a, p) { return a + p.exos.length; }, 0);
+    return '<p class="sub">' + name + 'voici ton programme sur ' + d.seances + ' séances par semaine, ' + d.duree + ' minutes environ. Jours conseillés : ' + ONB_WEEK[d.seances] + '.</p>' +
+      plan.map(function (p) { return '<div class="plan-day"><b>' + esc(p.nom) + '</b> <small class="muted">· ' + p.exos.length + ' exercices</small><ul>' + p.exos.map(function (x) { return '<li>' + esc(x.nom) + ' · ' + x.series + ' × ' + x.reps + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+      (r ? '<div class="plan-day"><b>Tes repères nutritionnels</b><ul><li>' + Math.round(r.target) + ' kcal par jour</li><li>Protéines ' + Math.round(r.prot) + ' g · Glucides ' + Math.round(Math.max(0, r.carbs)) + ' g · Lipides ' + Math.round(r.lip) + ' g</li></ul></div>' : '') +
+      '<p class="muted" style="font-size:12.5px">Estimations indicatives (formule Mifflin-St Jeor). Tu pourras tout ajuster dans l’appli.</p>';
+  },
+  finish: function () {
+    var d = Onb.state.d, p = db.profile, plan = Onb.plan(d), r = Onb.targets(d), t = today();
+    p.nom = (d.nom || '').trim(); p.sexe = d.sexe; p.age = Math.round(num(d.age)); p.taille = d.taille; p.objectifPhysique = d.objectif; p.lieu = d.lieu; p.dureeSeance = d.duree; p.seancesSemaine = d.seances;
+    p.objectif = { masse: 'masse', perte: 'perte', force: 'maintien', sante: 'maintien' }[d.objectif] || 'maintien';
+    p.poidsDepart = d.poids; p.dateDepart = t; if (d.cible != null) p.poidsObjectif = d.cible;
+    if (r) { p.kcal = Math.round(r.target); p.prot = Math.round(r.prot); p.lip = Math.round(r.lip); p.gluc = Math.round(Math.max(0, r.carbs)); p.fib = Math.round(r.fib); }
+    if (!db.weights.some(function (w) { return w.date === t; })) db.weights.push({ id: uid(), date: t, time: '', kg: d.poids, note: 'Poids de départ' });
+    db.programs.forEach(function (x) { if (x.statut === 'actif') x.statut = 'archive'; });
+    var type = d.objectif === 'perte' ? 'seche' : d.objectif === 'masse' ? 'masse' : 'perso';
+    var prog = { id: uid(), nom: 'Mon plan · ' + d.seances + ' séances', type: type, statut: 'actif', debut: t, fin: '', seancesSem: d.seances, objectif: (Onb.OBJ.filter(function (o) { return o[0] === d.objectif; })[0] || [])[1] || '', desc: 'Généré à la première ouverture', days: [] };
+    plan.forEach(function (day) {
+      prog.days.push({ id: uid(), nom: day.nom, groupe: day.groupe, exos: day.exos.map(function (x) { var ex = Onb.ensureExo(x.nom, x.groupe); return { id: uid(), exoId: ex.id, nom: ex.nom, groupe: ex.groupe, series: x.series, reps: x.reps, kg: 0, repos: x.repos, note: '' }; }) });
+    });
+    db.programs.push(prog); p.onboarded = true; save(); Onb.close(); go('dashboard'); render(); toast('Plan créé. Bonne séance !', 'ok');
+  }
+};
+App.act['onb.pick'] = function (el) { Onb.state.d[el.dataset.k] = el.dataset.v; Onb.draw(); };
+App.act['onb.set'] = function (el) { Onb.state.d[el.dataset.k] = Number(el.dataset.v); Onb.draw(); };
+App.act['onb.next'] = function () {
+  var st = Onb.state, steps = Onb.steps(), s = steps[st.i]; if (!s.ok) return;
+  if (s.touch && Onb.state.d[s.touch] == null) Onb.state.d[s.touch] = Onb.state.d.poids;
+  if (s.last) { Onb.finish(); return; }
+  st.i++; Onb.draw();
+};
+App.act['onb.back'] = function () { if (Onb.state.i > 0) { Onb.state.i--; Onb.draw(); } };
+App.act['onb.skip'] = function () { db.profile.onboarded = true; save(); Onb.close(); render(); };
+App.act['onb.restart'] = function () { Onb.start(); };
+App.inp['onb.slide'] = function (el) {
+  var d = Onb.state.d, k = el.dataset.k, v = Number(el.value); d[k] = v;
+  var bv = $('#bv'); if (bv) bv.textContent = fmtN(v, k === 'taille' ? 0 : 1);
+  var bd = $('#bd'); if (bd) bd.textContent = Onb.delta(d.poids, v);
+  if (k === 'poids' && d.cible == null) { }
+};
+App.inp['onb.txt'] = function (el) {
+  Onb.state.d[el.dataset.k] = el.value;
+  var b = document.querySelector('.onb-foot [data-act="onb.next"]'), s = Onb.steps()[Onb.state.i];
+  if (b) { b.disabled = !s.ok; b.style.opacity = s.ok ? '' : '.45'; }
+};
