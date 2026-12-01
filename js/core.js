@@ -1,5 +1,5 @@
 'use strict';
-/* ============ Fitness Tracker Pro — noyau ============ */
+/* ============ Muscu Lgrs — noyau ============ */
 var App = { views: {}, act: {}, chg: {}, sub: {}, inp: {}, state: {}, rest: null, route: null };
 var db = null;
 var KEY = 'fitcoach.v1';
@@ -67,7 +67,7 @@ function seedExercises() {
 function newDB() {
   return {
     v: 1,
-    profile: { nom: '', sexe: 'homme', age: null, taille: null, poidsDepart: null, poidsObjectif: null, dateDepart: null, seancesSemaine: 4, niveau: '', objectif: 'maintien', kcal: null, prot: null, gluc: null, lip: null, fib: null, pas: 10000, unites: { poids: 'kg', longueur: 'cm' }, accent: 'vert' },
+    profile: { nom: '', sexe: 'homme', age: null, taille: null, poidsDepart: null, poidsObjectif: null, dateDepart: null, seancesSemaine: 4, niveau: '', objectif: 'maintien', kcal: null, prot: null, gluc: null, lip: null, fib: null, pas: 10000, unites: { poids: 'kg', longueur: 'cm' }, accent: 'vert', logo: 'haltere', logoImg: '' },
     weights: [], measures: [], measureTypes: [], programs: [], exercises: seedExercises(), sessions: [], foodItems: [], nutrition: [], savedMeals: [], activity: [], goals: [], restDays: [], currentSession: null
   };
 }
@@ -118,7 +118,7 @@ var ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', check: '<path d="M5 12l5 5 9-10"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', play: '<path d="M7 4l13 8-13 8z"/>', timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', upload: '<path d="M12 16V5M7 9l5-5 5 5M4 20h16"/>', flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
-  trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
   heart: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>', file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', pause: '<path d="M8 5v14M16 5v14"/>', flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>', repeat: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>'
 };
@@ -301,16 +301,30 @@ function parseHash() {
   var p = h.split('/');
   return { name: p[0] || 'dashboard', sub: p[1] || '', rest: p.slice(2) };
 }
-function drawNav(name) {
-  var side = '<div class="brand">' + icon('dumbbell', 24) + '<b>Fitness Tracker</b><span>PRO</span></div><nav>' + NAV.map(function (n) { return '<a class="nav-i ' + (n[0] === name ? 'on' : '') + '" href="#/' + n[0] + '">' + icon(n[2], 19) + '<span>' + n[1] + '</span></a>'; }).join('') + '</nav><div class="side-foot">Données stockées uniquement sur cet appareil.</div>';
-  $('#side').innerHTML = side;
-  var tb = TAB_MAIN.map(function (id) { var n = NAV.filter(function (x) { return x[0] === id; })[0]; return '<a href="#/' + id + '" class="' + (id === name ? 'on' : '') + '">' + icon(n[2], 22) + '<span>' + (id === 'dashboard' ? 'Accueil' : id === 'training' ? 'Séances' : n[1]) + '</span>' + (id === 'training' && db.currentSession ? '<i class="dot"></i>' : '') + '</a>'; }).join('');
-  tb += '<button type="button" data-act="nav.more" class="' + (TAB_MAIN.indexOf(name) < 0 ? 'on' : '') + '">' + icon('more', 22) + '<span>Plus</span></button>';
-  $('#tabbar').innerHTML = tb;
+var APP_NAME = 'Muscu Lgrs';
+var LOGOS = [
+  ['haltere', 'Haltère', '<rect x="9" y="21" width="30" height="6" rx="2"/><rect x="5" y="14" width="6" height="20" rx="2"/><rect x="37" y="14" width="6" height="20" rx="2"/><rect x="12" y="17" width="5" height="14" rx="1.5"/><rect x="31" y="17" width="5" height="14" rx="1.5"/>'],
+  ['eclair', 'Éclair', '<path d="M27 6L12 27h10l-3 15 17-23H26z"/>'],
+  ['kettlebell', 'Kettlebell', '<path d="M17 18a7 7 0 0 1 14 0" fill="none" stroke="#04120a" stroke-width="4" stroke-linecap="round"/><path d="M24 17c-9 0-14 6-14 13 0 5 3 8 8 8h12c5 0 8-3 8-8 0-7-5-13-14-13z"/>'],
+  ['montagne', 'Sommet', '<path d="M4 38L19 12l9 15 5-8 11 19z"/>'],
+  ['medaille', 'Médaille', '<path d="M14 5h8l2 10-6 3zM34 5h-8l-2 10 6 3z"/><circle cx="24" cy="30" r="12"/>'],
+  ['monogramme', 'Monogramme ML', '<text x="24" y="32" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="22">ML</text>']
+];
+function logoHtml(size, force) {
+  size = size || 32; var p = db ? db.profile : { logo: 'haltere', logoImg: '' }, k = force || p.logo || 'haltere';
+  if (k === 'custom' && p.logoImg && !force) return '<img class="logo" src="' + p.logoImg + '" width="' + size + '" height="' + size + '" alt="Logo" style="border-radius:' + Math.round(size * 0.24) + 'px;object-fit:cover">';
+  var l = LOGOS.filter(function (x) { return x[0] === k; })[0] || LOGOS[0];
+  return '<svg class="logo" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-label="Logo"><rect width="48" height="48" rx="11" fill="var(--accent)"/><g fill="#04120a">' + l[2] + '</g></svg>';
 }
-App.act['nav.more'] = function () {
-  openModal('<div class="dlg-b">' + NAV.filter(function (n) { return TAB_MAIN.indexOf(n[0]) < 0; }).map(function (n) { return '<a class="list-i" href="#/' + n[0] + '" data-act="modal.close">' + icon(n[2], 20) + '<span class="grow"><b>' + n[1] + '</b></span>' + icon('right', 16) + '</a>'; }).join('') + '</div>', { title: 'Navigation', noFocus: true });
-};
+function drawNav(name) {
+  var cur = NAV.filter(function (n) { return n[0] === name; })[0];
+  $('#topbar').innerHTML = '<button type="button" class="burger" data-act="menu.toggle" aria-label="Ouvrir le menu" aria-expanded="' + (document.body.classList.contains('menu-open') ? 'true' : 'false') + '">' + icon('menu', 26) + '</button><a class="tb-brand" href="#/dashboard">' + logoHtml(30) + '<b>' + APP_NAME + '</b></a><span class="tb-title">' + (cur ? cur[1] : '') + '</span>' + (db.currentSession ? '<a class="tb-live" href="#/training/seance">● Séance en cours</a>' : '');
+  $('#side').innerHTML = '<div class="brand">' + logoHtml(40) + '<b>' + APP_NAME + '</b><button type="button" class="icon-btn" data-act="menu.close" aria-label="Fermer le menu" style="margin-left:auto">' + icon('x', 20) + '</button></div><nav>' + NAV.map(function (n) { return '<a class="nav-i ' + (n[0] === name ? 'on' : '') + '" href="#/' + n[0] + '" data-act="menu.close">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + (n[0] === 'training' && db.currentSession ? '<i style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--red)"></i>' : '') + '</a>'; }).join('') + '</nav><div class="side-foot">Données stockées uniquement sur cet appareil.</div>';
+}
+function setMenu(open) { document.body.classList.toggle('menu-open', !!open); var b = document.querySelector('.burger'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+App.act['menu.toggle'] = function () { setMenu(!document.body.classList.contains('menu-open')); };
+App.act['menu.close'] = function (el, ev) { setMenu(false); };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
 function render() {
   if (!db) return;
   var r = parseHash(), v = App.views[r.name] || App.views.dashboard; if (!App.views[r.name]) r.name = 'dashboard';
@@ -319,7 +333,7 @@ function render() {
   var root = $('#view');
   Charts.reset();
   try { root.innerHTML = v.render(r); } catch (e) { console.error(e); root.innerHTML = card('Erreur d’affichage', '<p>Cette page n’a pas pu s’afficher : ' + esc(e.message) + '</p><p class="muted">Tes données ne sont pas touchées.</p>' + btn('Retour à l’accueil', 'go', { data: { to: 'dashboard' } })); }
-  document.title = (v.title || 'Fitness Tracker Pro') + ' · Fitness Tracker Pro';
+  document.title = (v.title || APP_NAME) + ' · ' + APP_NAME;
   drawNav(r.name);
   try { Charts.bind(root); if (v.mount) v.mount(root, r); } catch (e) { console.error(e); }
   window.scrollTo(0, keep);
@@ -334,7 +348,7 @@ function formValues(f) { var o = {}; Array.prototype.forEach.call(f.elements, fu
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
   var fn = App.act[el.dataset.act]; if (!fn) return;
-  if (el.tagName === 'A' && el.dataset.act !== 'modal.close') e.preventDefault();
+  if (el.tagName === 'A' && el.dataset.act !== 'modal.close' && el.dataset.act !== 'menu.close') e.preventDefault();
   try { fn(el, e); } catch (x) { console.error(x); toast('Erreur : ' + x.message, 'err'); }
 });
 document.addEventListener('change', function (e) { var el = e.target.closest('[data-chg]'); if (!el) return; var fn = App.chg[el.dataset.chg]; if (fn) { try { fn(el, e); } catch (x) { console.error(x); toast('Erreur : ' + x.message, 'err'); } } });
