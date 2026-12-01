@@ -316,6 +316,22 @@ function logoHtml(size, force) {
   var l = LOGOS.filter(function (x) { return x[0] === k; })[0] || LOGOS[0];
   return '<svg class="logo" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-label="Logo"><rect width="48" height="48" rx="11" fill="var(--accent)"/><g fill="#04120a">' + l[2] + '</g></svg>';
 }
+function updateIcons() {
+  var p = db.profile, key = p.logo + '|' + (p.logoImg ? p.logoImg.length : 0) + '|' + p.accent;
+  if (App.iconKey === key) return; App.iconKey = key;
+  var src, l = LOGOS.filter(function (x) { return x[0] === p.logo; })[0] || LOGOS[0];
+  if (p.logo === 'custom' && p.logoImg) src = p.logoImg;
+  else src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + (p.accent === 'bleu' ? '#3b82f6' : '#22c55e') + '"/><g fill="#04120a" transform="translate(6 6) scale(.75)">' + l[2] + '</g></svg>');
+  var img = new Image();
+  img.onload = function () {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 180; var x = cv.getContext('2d');
+    x.fillStyle = '#0b0d10'; x.fillRect(0, 0, 180, 180);
+    var r = Math.max(180 / img.width, 180 / img.height); x.drawImage(img, (180 - img.width * r) / 2, (180 - img.height * r) / 2, img.width * r, img.height * r);
+    var url = cv.toDataURL('image/png');
+    ['apple-touch-icon', 'icon'].forEach(function (rel) { var a = document.querySelector('link[rel="' + rel + '"]'); if (a) a.href = url; });
+  };
+  img.src = src;
+}
 function drawNav(name) {
   var cur = NAV.filter(function (n) { return n[0] === name; })[0];
   $('#topbar').innerHTML = '<button type="button" class="burger" data-act="menu.toggle" aria-label="Ouvrir le menu" aria-expanded="' + (document.body.classList.contains('menu-open') ? 'true' : 'false') + '">' + icon('menu', 26) + '</button><a class="tb-brand" href="#/dashboard">' + logoHtml(30) + '<b>' + APP_NAME + '</b></a><span class="tb-title">' + (cur ? cur[1] : '') + '</span>' + (db.currentSession ? '<a class="tb-live" href="#/training/seance">● Séance en cours</a>' : '');
@@ -334,7 +350,7 @@ function render() {
   Charts.reset();
   try { root.innerHTML = v.render(r); } catch (e) { console.error(e); root.innerHTML = card('Erreur d’affichage', '<p>Cette page n’a pas pu s’afficher : ' + esc(e.message) + '</p><p class="muted">Tes données ne sont pas touchées.</p>' + btn('Retour à l’accueil', 'go', { data: { to: 'dashboard' } })); }
   document.title = (v.title || APP_NAME) + ' · ' + APP_NAME;
-  drawNav(r.name);
+  drawNav(r.name); try { updateIcons(); } catch (e) { }
   try { Charts.bind(root); if (v.mount) v.mount(root, r); } catch (e) { console.error(e); }
   window.scrollTo(0, keep);
 }
