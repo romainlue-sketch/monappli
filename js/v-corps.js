@@ -200,6 +200,13 @@ Corps.exoSvg = function (nom, groupe) {
   }).join('') + '</svg>';
 };
 Training.thumb = function (ex, g) {
+  var nom = ex ? ex.nom : '', gr = g || (ex && ex.groupe);
   if (ex && ex.img) return '<img class="exo-img" src="' + ex.img + '" alt="">';
-  return '<div class="exo-fig">' + Corps.exoSvg(ex ? ex.nom : '', g || (ex && ex.groupe)) + '</div>';
+  var a = typeof ExoImg !== 'undefined' ? ExoImg.html(nom, 'sm') : '';
+  if (a) return '<span class="exo-hit" data-act="exo.view" data-n="' + esc(nom) + '" data-g="' + esc(gr || '') + '" role="button" aria-label="Voir l’exercice">' + a + '</span>';
+  return '<div class="exo-fig">' + Corps.exoSvg(nom, gr) + '</div>';
+};
+App.act['exo.view'] = function (el) {
+  var nom = el.dataset.n, gr = el.dataset.g, m = Corps.exoMuscles(nom, gr);
+  openModal('<div class="dlg-b exo-view">' + ExoImg.html(nom, 'lg') + '<div class="exo-view-m"><div class="exo-fig lg">' + Corps.exoSvg(nom, gr) + '</div><div><b>Muscles ciblés</b><p>' + esc(m.p.join(', ')) + '</p>' + (m.s.length ? '<small class="muted">Secondaires : ' + esc(m.s.join(', ')) + '</small>' : '') + '</div></div><small class="muted">Illustrations générées par IA (CC0). Vérifie la technique auprès d’un coach.</small></div>', { title: nom, noFocus: true });
 };
