@@ -210,3 +210,15 @@ Health Connect :
 - Toute la chaîne (lecture du poids, des pas, du sommeil) : aucun test de ma part, y compris sur l'ancienne version. Le calcul adaptatif utilise les pesées et les repas saisis dans l'appli ; vérifier qu'un poids synchronisé n'est pas compté deux fois.
 
 Je n'ai aucune validation par un professionnel de santé ou un coach. Les estimations de calories et de volume sont des repères.
+
+## 8. Corrections du 2 décembre au soir (5 points de vérification)
+
+Version en ligne : commit suivant 413f065. 241 tests, 0 échec.
+
+1. **Plage adaptative** : elle additionne le bruit des pesées, une erreur de saisie des repas de 10 % et une erreur de 20 % sur le « 7 700 kcal par kg ». Minimum ±200 kcal. Exemple du §4 : ±260 kcal au lieu de ±72. L'écran affiche « environ 2 800 kcal (± 260) », parle de « cohérence des données » (pas de fiabilité) et signale un écart de plus de 20 % avec la formule théorique.
+2. **Activité** : coefficient par séance 0,035 → 0,03 (une séance de 60 min dépense 240 à 320 kcal au-dessus du repos, soit 0,025 à 0,032). L'activité de base choisie à l'onboarding est enregistrée dans le profil, le calculateur automatique l'utilise, les niveaux manuels du calculateur sont étiquetés « total, séances comprises », et une alerte apparaît au-dessus de 1,8. Effet : calories cibles 1 à 3 % plus basses (A : 2 713 → 2 675 ; C : 2 401 → 2 375).
+3. **Matériel** : à la maison, l'écran « Où vas-tu t'entraîner ? » propose des cases : haltères (avec charge maximale), kettlebell, banc plat, banc inclinable, barre de traction, élastiques, accessoires. 21 exercices sont marqués « exige un banc » (15 banc plat, 6 inclinable). Par défaut, haltères + barre de traction. Le profil C ne reçoit plus ni kettlebell, ni banc, ni hip thrust. Test : 8 combinaisons de matériel × 3 objectifs, aucun exercice impossible.
+4. **Préférence de séance** : « Plus court / Équilibré / Plus complet » sur l'écran de durée. Profil A (4 × 60) : 70, 77 et 88 séries par semaine, séances de 42-61, 48-61 et 49-63 minutes, aucun muscle au-dessus du repère. La durée demandée reste un maximum.
+5. **Force** : les composés aux haltères chargeables (développé au sol, développé couché, rowing penché, roumain, développé épaules, squat haltères sur les épaules) passent en 5-8 répétitions avec 150 s de repos. Profil C : 13 séries sur 54 à 8 répétitions ou moins (24 %), contre 7 sur 54 (13 %) avant. Une limite : sans banc ni barre, il reste peu d'exercices vraiment lourds. La charge maximale des haltères pèse plus que le programme ; avec 10 kg ou moins, l'écran de résultat le dit.
+
+Points non traités : charge maximale des haltères utilisée seulement pour un avertissement, pas pour choisir les exercices ; « barre et disques » absent des cases (nécessiterait un rack) ; les profils existants à la maison reçoivent le matériel par défaut (haltères + barre de traction) jusqu'à refaire le questionnaire.

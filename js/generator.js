@@ -3,6 +3,8 @@
    Choisit uniquement dans le catalogue (js/catalogue.js), selon des motifs de mouvement (js/rules.js).
    Étapes : gabarit de séances → choix des exercices → prescription par rôle et objectif → durée → volume effectif par muscle.
    Drapeaux d'une ligne : e = accessible aux débutants, h = convient aux charges lourdes (3 à 6 répétitions). */
+/* Composés aux haltères adaptés à des séries de 5 à 8 répétitions en force */
+var GEN_LOADABLE = ['Développé au sol haltères', 'Développé couché haltères', 'Développé incliné haltères', 'Rowing haltères penché deux bras', 'Rowing haltère un bras banc', 'Soulevé de terre roumain haltères', 'Développé épaules haltères assis', 'Développé épaules haltères debout', 'Squat haltères sur les épaules'];
 var GEN_CUR = {
   hpush: { salle: ['Développé couché barre|h', 'Développé couché haltères|e', 'Développé couché Smith|eh', 'Développé couché machine convergente|e', 'Presse pectorale assis|e'], materiel: ['Développé au sol haltères|e', 'Pompes|e', 'Développé couché haltères|e'], sans: ['Pompes inclinées (mains surélevées)|e', 'Pompes|e', 'Pompes tempo lent (4 secondes)|e', 'Pompes larges'] },
   ipush: { salle: ['Développé incliné haltères|e', 'Développé incliné barre|h', 'Développé incliné Smith|eh', 'Développé incliné machine|e'], materiel: ['Développé incliné haltères|e', 'Pompes déclinées (pieds surélevés)'], sans: ['Pompes déclinées (pieds surélevés)', 'Pompes larges|e', 'Pompes|e'] },
@@ -48,10 +50,11 @@ var Gen = {
     raw.forEach(function (line) {
       var p = line.split('|'), nom = p[0], fl = p[1] || '', e = Catalogue.find(nom); if (!e) return;
       if (CAT_LOC[e.eq].indexOf(lieu) < 0) return;
+      if (!Catalogue.okMat(e, d)) return;
       if (niv === 'debutant' && e.adv) return;
       if (!Sante.okLim(nom, d)) return;
       if (Sante.isExcl(nom, d)) return;
-      out.push({ nom: nom, groupe: e.groupe, eq: e.eq, e: fl.indexOf('e') >= 0, h: fl.indexOf('h') >= 0 && niv !== 'debutant' && !ctx.noHeavy, pat: pat });
+      out.push({ nom: nom, groupe: e.groupe, eq: e.eq, e: fl.indexOf('e') >= 0, h: fl.indexOf('h') >= 0 && niv !== 'debutant' && !ctx.noHeavy, ld: GEN_LOADABLE.indexOf(nom) >= 0 && niv !== 'debutant' && !ctx.noHeavy, pat: pat });
     });
     if (niv === 'debutant' && out.some(function (c) { return c.e; })) out = out.filter(function (c) { return c.e; });
     return out;
@@ -80,6 +83,7 @@ var Gen = {
     if (obj === 'force') {
       if (niv === 'debutant') { var f = R.reps.forceDeb[role]; reps = f[0]; repos = f[1]; }
       else if (heavy) { var fl = P.s50 ? R.reps.forceLourd.age50 : R.reps.forceLourd[niv]; reps = fl[0]; repos = fl[1]; series = max; }
+      else if (role === 'principal' && c.ld && !coeur && !P.ado) { reps = R.reps.forceHalteres[0]; repos = R.reps.forceHalteres[1]; }
       else if (role === 'principal') { reps = R.reps.forcePrincipalLeger[0]; repos = R.reps.forcePrincipalLeger[1]; }
       else if (role === 'secondaire') { reps = R.reps.forceSecondaire[0]; repos = R.reps.forceSecondaire[1]; }
       else { reps = R.reps.forceAccessoire[0]; repos = R.reps.forceAccessoire[1]; }
@@ -117,14 +121,14 @@ var Gen = {
       tpl.slots.forEach(function (s) { place(s, false); });
       days.push({ nom: k === 'full' ? 'Corps entier ' + String.fromCharCode(65 + (di % 3)) : (kinds.filter(function (x) { return x === k; }).length > 1 && k !== 'push' && k !== 'pull' && k !== 'legs' ? tpl.nom + ' ' + String.fromCharCode(64 + occ) : tpl.nom), groupe: tpl.groupe, exos: exos, _k: k, _place: place, _extras: tpl.extras.slice(), _T: T });
     });
-    Gen.fitTime(days, T, niv);
+    Gen.fitTime(days, T, niv, d.dureePref);
     Gen.fitVolume(days, d, niv);
     return Gen.finish(days, d, niv);
   },
   mins: function (day) { return Rules.dayMinutes(day.exos); },
   /* Réduit si la séance dépasse la durée demandée de plus de 10 %, complète si elle est très en dessous */
-  fitTime: function (days, T, niv) {
-    var R = RULES.temps;
+  fitTime: function (days, T, niv, pref) {
+    var R = RULES.temps, fill = RULES.temps.remplissage[pref] != null ? RULES.temps.remplissage[pref] : RULES.temps.remplissage.equilibre;
     days.forEach(function (day) {
       var guard = 40;
       while (Gen.mins(day) > T * R.tolerance && guard--) {
@@ -136,7 +140,7 @@ var Gen = {
         if (ex.length > 2) { ex.pop(); continue; } break;
       }
       guard = 8;
-      while (Gen.mins(day) < T * 0.85 && day._extras.length && guard--) {
+      while (fill > 0 && Gen.mins(day) < T * fill && day._extras.length && guard--) {
         var s = day._extras.shift(), allE = []; days.forEach(function (x) { x.exos.forEach(function (e) { allE.push(e); }); });
         var vNow = Rules.weeklyVolume(allE), grp = GEN_PAT_GROUP(s[0][0]);
         if (grp && (vNow[grp] || 0) >= Rules.range(niv, grp)[1]) continue;
@@ -151,9 +155,9 @@ var Gen = {
     var P = Onb.profil(d), limitCap = P.ado ? RULES.plafonds.mineur : 99, coeurCap = Sante.active(d).indexOf('coeur') >= 0 ? RULES.plafonds.coeur : 99, hardCap = Math.min(limitCap, coeurCap);
     var eff = function () { return Rules.weeklyVolume(allEx()); };
     order.forEach(function (m) {
-      var r = Rules.range(niv, m), guard = 30, v;
+      var r = Rules.range(niv, m), guard = 30, v, lo = r[0] + (RULES.temps.visee[d.dureePref] || 0) * (r[1] - r[0]);
       /* Trop peu : ajoute d'abord des séries (jamais au-delà du plafond du rôle), puis un exercice distinct */
-      while ((v = eff()[m] || 0) < r[0] && guard--) {
+      while ((v = eff()[m] || 0) < lo && guard--) {
         var done = false;
         days.some(function (day) {
           return day.exos.some(function (e) {

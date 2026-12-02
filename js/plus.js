@@ -74,14 +74,21 @@ var Plus = {
     var x0 = w.length ? parseYmd(w[0].date) : 0, pts = w.map(function (p) { return { x: (parseYmd(p.date) - x0) / 86400000, kg: p.kg }; });
     var r = Rules.adaptiveTdee(pts, logged.map(function (d) { return days[d]; }));
     if (!r.ok) return { ok: false, w: w.length, n: logged.length };
-    return { ok: true, tdee: r.tdee, bas: r.bas, haut: r.haut, intake: r.apport, slope: r.penteSemaine, n: r.repas, qualite: r.qualite };
+    return { ok: true, tdee: r.tdee, bas: r.bas, haut: r.haut, marge: r.marge, intake: r.apport, slope: r.penteSemaine, n: r.repas, qualite: r.qualite };
+  },
+  /* Dépense théorique de la formule (Mifflin-St Jeor × activité de base + séances), pour repérer un écart anormal avec l'estimation adaptative */
+  formulaTdee: function () {
+    var p = db.profile, w = weightNow(); if (!w || !p.age || !p.taille || !p.sexe) return null;
+    var r = Calc.compute({ sexe: p.sexe, age: p.age, taille: p.taille, poids: w, seances: p.seancesSemaine || 0, niveau: String(Rules.pal(p.activite || 1.2, p.seancesSemaine || 0, p.dureeSeance || 60)), objectif: 'maintien', adj: 0, protKg: 1.8, lipKg: 0.9 });
+    return r ? r.tdee : null;
   },
   adaptiveCard: function () {
     var a = Plus.adaptive(), p = db.profile, adj = (typeof Calc !== 'undefined' && Calc.ADJ[p.objectif]) || 0, A = RULES.nutrition.adaptatif;
     if (!a.ok) return card('Calories adaptées à ton corps', '<p class="muted">Il faut au moins ' + A.pesees + ' pesées sur 2 semaines et ' + A.jourMini + ' jours de repas saisis (sur les ' + A.fenetre + ' derniers jours). Tu en as ' + a.w + ' pesée(s) et ' + a.n + ' jour(s) de repas. Avec ces données, l’appli estimera ta dépense réelle.</p>');
-    var target = Math.round(a.tdee * (1 + adj / 100) / 10) * 10;
-    return card('Calories adaptées à ton corps', '<div class="list-i"><div class="grow"><b>Dépense estimée : ' + a.tdee + ' kcal/jour</b><small>Entre ' + a.bas + ' et ' + a.haut + ' · fiabilité ' + a.qualite + ' · moyenne mangée ' + a.intake + ' kcal sur ' + a.n + ' jours · poids ' + (a.slope >= 0 ? '+' : '') + fmtN(kgToDisp(a.slope), 2) + ' ' + wUnit() + ' par semaine</small></div></div>' +
-      '<div class="note">Cible suggérée pour ton objectif (' + (adj >= 0 ? '+' : '') + adj + ' %) : <b>' + target + ' kcal</b>' + (p.kcal ? ' (actuellement ' + p.kcal + ')' : '') + '. Estimation : dépense = calories moyennes mangées − (variation de poids en kg par jour × 7 700). Elle est robuste aux pesées isolées, mais l’eau et le glycogène brouillent le poids sur quelques jours ; elle n’est juste que si tu saisis tout ce que tu manges. Rien n’est appliqué sans ton accord.</div>' +
+    var target = Math.round(a.tdee * (1 + adj / 100) / 10) * 10, ft = Plus.formulaTdee(), ecart = ft ? a.tdee / ft - 1 : 0, mg = Math.round(a.marge / 10) * 10, td = Math.round(a.tdee / 50) * 50;
+    return card('Calories adaptées à ton corps', '<div class="list-i"><div class="grow"><b>Dépense estimée : environ ' + td + ' kcal/jour (± ' + mg + ')</b><small>Plage réaliste ' + Math.round(a.bas / 10) * 10 + ' à ' + Math.round(a.haut / 10) * 10 + ' · cohérence des données ' + a.qualite + ' · moyenne mangée ' + a.intake + ' kcal sur ' + a.n + ' jours · poids ' + (a.slope >= 0 ? '+' : '') + fmtN(kgToDisp(a.slope), 2) + ' ' + wUnit() + ' par semaine</small></div></div>' +
+      (Math.abs(ecart) > A.ecartFormule ? '<div class="note" style="border-color:var(--warn,#c80)">Cette estimation s’écarte de ' + Math.round(Math.abs(ecart) * 100) + ' % de la formule théorique (' + Math.round(ft / 10) * 10 + ' kcal). Cela signale souvent une saisie des repas incomplète, ou une activité très différente de celle déclarée. Vérifie tes saisies avant d’appliquer la cible.</div>' : '') +
+      '<div class="note">Cible suggérée pour ton objectif (' + (adj >= 0 ? '+' : '') + adj + ' %) : <b>' + target + ' kcal</b>' + (p.kcal ? ' (actuellement ' + p.kcal + ')' : '') + '. Calcul : calories moyennes mangées − (variation de poids en kg par jour × 7 700). La plage additionne trois erreurs : le bruit des pesées, l’erreur de saisie des repas (10 % supposés) et la composition du poids perdu ou pris (20 %). « Cohérence » indique seulement si tu as assez de données, pas que le résultat est juste. Les jours non saisis ne sont pas comptés : si tu notes surtout tes jours calmes, l’estimation sera trop basse. Rien n’est appliqué sans ton accord.</div>' +
       '<div class="mt">' + btn('Appliquer cette cible', 'plus.adapt', { cls: 'sm', data: { v: target } }) + '</div>');
   },
 

@@ -183,7 +183,7 @@ def run():
           o.adj = [Rules.ajustement({ objectif: 'perte', poids: 75, taille: 175, morpho: 'moyenne' }), Rules.ajustement({ objectif: 'perte', poids: 110, taille: 170, morpho: 'enveloppee' }), Rules.ajustement({ objectif: 'masse', poids: 75, taille: 175, morpho: 'moyenne' }), Rules.ajustement({ objectif: 'masse', poids: 58, taille: 178, morpho: 'maigre' }), Rules.ajustement({ objectif: 'perte', poids: 90, taille: 175, morpho: 'musclee' })];
           return o; }""")
         check('nutrition : Mifflin-St Jeor homme 80 kg, 180 cm, 30 ans = 1 780 kcal', round(n['bmr']['bmr']) == 1780, n['bmr']['bmr'])
-        check('nutrition : coefficients d\'activité (1,2 / 1,2+4×0,035 / 1,4+3×0,035×1,5 / plafonné à 6 séances)', [round(x, 3) for x in n['pal']] == [1.2, 1.34, 1.557, 1.51], n['pal'])
+        check('nutrition : coefficients d\'activité (1,2 / 1,2+4×0,03 / 1,4+3×0,03×1,5 / plafonné à 6 séances)', [round(x, 3) for x in n['pal']] == [1.2, 1.32, 1.535, 1.48], n['pal'])
         check('nutrition : poids de référence = poids réel sauf IMC ≥ 30 sans morphologie musclée (plafonné à IMC 27)', n['ref']['imc24'] == 0 and n['ref']['imc28'] == 0 and n['ref']['imc31m'] == 0 and abs(n['ref']['imc31v'] - 27 * 1.75 * 1.75) < 0.05, n['ref'])
         check('nutrition : protéines 1,8 g/kg (masse), 2,0 (perte), +0,2 à 60 ans et plus, rien de plus à 52 ans', [round(x, 2) for x in n['prot']] == [1.8, 2.0, 2.0, 1.8], n['prot'])
         check('nutrition : IMC élevé non musclé, 110 kg : protéines calculées sur le poids de référence (≈ 156 g)', 150 <= n['protObese'] <= 160, n['protObese'])
@@ -202,6 +202,63 @@ def run():
         check('dépense adaptative : une pesée aberrante (+2 kg) change l\'estimation de 40 kcal au plus', a['out']['ok'] and abs(a['out']['tdee'] - a['base']['tdee']) <= 40, a['out'])
         check('dépense adaptative : moins de 14 jours de repas ou trop peu de pesées = aucune estimation', not a['short']['ok'] and not a['sparse']['ok'])
         check('dépense adaptative : une plage est donnée autour de l\'estimation', a['base']['bas'] <= a['base']['tdee'] <= a['base']['haut'])
+        check('dépense adaptative : la plage inclut l\'erreur de saisie et de densité (jamais moins de 200 kcal)', a['base']['marge'] >= 200 and a['base']['marge'] > a['base']['margeStat'] * 2, (a['base']['marge'], a['base']['margeStat']))
+
+
+        # --- 5b. activité, plage adaptative affichée, matériel, force, préférence de durée ---
+        z = pg.evaluate("""() => {
+          var o = {};
+          db.profile.activite = '1.55'; db.profile.dureeSeance = 60; o.auto = Calc.autoPal(4);
+          db.profile.activite = '1.2'; o.autoBase = Calc.autoPal(4);
+          o.alert = Calc.resultHtml({ sexe: 'homme', age: 30, taille: 180, poids: 80, seances: 6, niveau: '1.9', objectif: 'maintien', adj: 0, protKg: 1.8, lipKg: 0.9 }).indexOf('très élevé') >= 0;
+          o.noAlert = Calc.resultHtml({ sexe: 'homme', age: 30, taille: 180, poids: 80, seances: 4, niveau: '1.55', objectif: 'maintien', adj: 0, protKg: 1.8, lipKg: 0.9 }).indexOf('très élevé') < 0;
+          db.profile.sexe = 'homme'; db.profile.age = 30; db.profile.taille = 180; db.profile.seancesSemaine = 4; db.profile.objectif = 'perte'; db.profile.activite = '1.3';
+          db.weights = []; db.nutrition = [];
+          var kg = [80.4, 80.1, 80.3, 79.8, 79.7, 80.9, 79.4, 79.3, 79.2, 78.9, 78.8, 78.9, 78.4], dd = [0, 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25, 28], i;
+          for (i = 0; i < dd.length; i++) db.weights.push({ id: 'w' + i, date: addDays(today(), -(28 - dd[i])), time: '', kg: kg[i], note: '' });
+          for (i = 1; i <= 28; i++) db.nutrition.push({ id: 'n' + i, date: addDays(today(), -i), kcal: 2150 + (i % 5) * 60, nom: 'repas', repas: 'dej' });
+          var a = Plus.adaptive(), card = Plus.adaptiveCard();
+          o.ad = { ok: a.ok, tdee: a.tdee, marge: a.marge }; o.card = card; o.formule = Plus.formulaTdee();
+          return o; }""")
+        check('activité : le mode automatique du calculateur part de l\'activité de base du profil (1,55 + 4×0,03 = 1,67)', abs(z['auto'] - 1.67) < 0.005 and abs(z['autoBase'] - 1.32) < 0.005, (z['auto'], z['autoBase']))
+        check('activité : alerte au-delà de 1,8, aucune alerte à 1,55', z['alert'] and z['noAlert'])
+        check('plage adaptative affichée : « environ … (± …) », au moins ±200, mention de cohérence et de saisie incomplète', z['ad']['ok'] and z['ad']['marge'] >= 200 and '±' in z['card'] and 'cohérence des données' in z['card'] and 'jours non saisis' in z['card'].lower().replace('les jours non saisis', 'jours non saisis'), (z['ad'], z['card'][:160]))
+
+        # matériel : chaque combinaison donne un plan sans exercice impossible
+        mats = {'haltères seuls': ['halteres'], 'haltères + traction (défaut)': ['halteres', 'traction'], 'haltères + banc plat': ['halteres', 'banc'], 'haltères + banc inclinable + traction': ['halteres', 'banc_incl', 'traction'], 'kettlebell seul': ['kettlebell'], 'élastiques + traction': ['elastiques', 'traction'], 'tout': ['halteres', 'kettlebell', 'banc', 'banc_incl', 'traction', 'elastiques', 'accessoires'], 'rien': []}
+        banc_ex = pg.evaluate("() => ({ b: CAT_BANC.b.filter(function (n) { return !Catalogue.find(n); }), i: CAT_BANC.i.filter(function (n) { return !Catalogue.find(n); }), ld: GEN_LOADABLE.filter(function (n) { return !Catalogue.find(n); }) })")
+        check('matériel : tous les exercices marqués « banc » et « chargeables » existent dans le catalogue', not (banc_ex['b'] or banc_ex['i'] or banc_ex['ld']), banc_ex)
+        for mname, own in mats.items():
+            for obj, niv in (('masse', 'inter'), ('force', 'inter'), ('sante', 'debutant')):
+                cc = dict(BASE); cc.update(dict(lieu='materiel', materiel=own, objectif=obj, niveau=niv, seances=3, duree=60, age='40'))
+                Rr = pg.evaluate(EXTRA_PLAN_JS, cc)
+                bad = pg.evaluate("""(R) => { var d = R.d, bad = []; R.plan.forEach(function (day) { day.exos.forEach(function (x) { var e = Catalogue.find(x.nom); if (!e || !Catalogue.okMat(e, d)) bad.push(x.nom + ' [' + (e ? e.eq + (e.banc || '') : '?') + ']'); }); }); return bad; }""", Rr)
+                n_ex = sum(len(dd['exos']) for dd in Rr['plan'])
+                check('matériel « %s » (%s) : %d exercices, tous réalisables avec ce matériel' % (mname, obj, n_ex), not bad and n_ex >= 10, bad[:4])
+        Cc = dict(BASE); Cc.update(PROFILES['C homme 58 ans, 175 cm, 90 kg, intermédiaire, force, maison haltères et barre, 3x60'])
+        RC = pg.evaluate(EXTRA_PLAN_JS, Cc)
+        namesC = ' '.join(e['nom'].lower() for day in RC['plan'] for e in day['exos'])
+        check('profil C (haltères + barre de traction) : ni kettlebell, ni banc, ni élastique dans le plan', 'kettlebell' not in namesC and 'banc' not in namesC and 'élastique' not in namesC and 'incliné haltères' not in namesC and 'hip thrust' not in namesC and 'couché haltères' not in namesC, namesC)
+        chargeables = [e for day in RC['plan'] for e in day['exos'] if e['role'] == 'principal' and e['nom'] in ('Développé au sol haltères', 'Rowing haltères penché deux bras', 'Squat haltères sur les épaules', 'Développé couché haltères')]
+        check('force à la maison : les composés chargeables aux haltères sont en 5 à 8 répétitions avec 150 s de repos', chargeables and all(e['reps'] == 5 and e['repsMax'] == 8 and e['repos'] == 150 for e in chargeables), chargeables)
+        exs = [e for day in RC['plan'] for e in day['exos'] if not any(w in e['nom'] for w in ('Gainage', 'Dead bug'))]
+        low = sum(e['series'] for e in exs if e['repsMax'] <= 8); tot = sum(e['series'] for e in exs)
+        check('force à la maison : au moins 20 %% des séries à 8 répétitions ou moins (%d sur %d)' % (low, tot), low / tot >= 0.2, (low, tot))
+        Cs = dict(BASE); Cs.update(PROFILES['M force salle intermédiaire']); RS = pg.evaluate(EXTRA_PLAN_JS, Cs)
+        exs = [e for day in RS['plan'] for e in day['exos']]; low = sum(e['series'] for e in exs if e['repsMax'] <= 8); tot = sum(e['series'] for e in exs)
+        check('force en salle : au moins 20 %% des séries à 8 répétitions ou moins (%d sur %d)' % (low, tot), low / tot >= 0.2, (low, tot))
+
+        # préférence de durée
+        prefs = {}
+        for pref in ('court', 'equilibre', 'long'):
+            cc = dict(BASE); cc.update(PROFILES['A homme 25 ans, 178 cm, 72 kg, intermédiaire, muscle, salle, 4x60']); cc['dureePref'] = pref
+            Rr = pg.evaluate(EXTRA_PLAN_JS, cc)
+            prefs[pref] = dict(sets=sum(e['series'] for dd in Rr['plan'] for e in dd['exos']), mins=[dd['minutes'] for dd in Rr['plan']], haut=[m for m, v in Rr['volInfo'].items() if v['etat'] == 'haut'])
+        check('préférence de durée : séries court ≤ équilibré ≤ long (%s)' % ' / '.join(str(prefs[k]['sets']) for k in prefs), prefs['court']['sets'] <= prefs['equilibre']['sets'] <= prefs['long']['sets'] and prefs['court']['sets'] < prefs['long']['sets'], prefs)
+        check('préférence de durée : aucun muscle au-dessus du repère et aucune séance au-delà de 110 %% de 60 min, quelle que soit la préférence', all(not v['haut'] and max(v['mins']) <= 66.5 for v in prefs.values()), prefs)
+        check('préférence de durée : durée moyenne court ≤ équilibré ≤ long', sum(prefs['court']['mins']) <= sum(prefs['equilibre']['mins']) + 0.5 and sum(prefs['equilibre']['mins']) <= sum(prefs['long']['mins']) + 0.5)
+        scr = pg.evaluate("""() => { Onb.start(); Onb.state.i = 5; Onb.state.d.lieu = 'materiel'; Onb.draw(); var a = document.querySelector('#onb').innerHTML; Onb.state.d.materiel = ['halteres']; App.act['onb.mat']({ dataset: { v: 'banc' } }); App.act['onb.mat']({ dataset: { v: 'halteres' } }); var own = Onb.state.d.materiel.slice(); Onb.state.i = 11; Onb.draw(); var b = document.querySelector('#onb').innerHTML; return { mat: a.indexOf('Ton matériel') >= 0 && a.indexOf('Banc inclinable') >= 0 && a.indexOf('Kettlebell') >= 0, own: own, pref: b.indexOf('Plus complet') >= 0 && b.indexOf('Plus court') >= 0 }; }""")
+        check('questionnaire : écran « Ton matériel » à la maison, cases cochables, préférence de séance proposée', scr['mat'] and scr['own'] == ['banc'] and scr['pref'], scr)
 
         # --- 6. progression de charge ---
         pr = pg.evaluate("""() => {

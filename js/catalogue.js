@@ -115,6 +115,15 @@ var CAT_RAW = {
 var CAT_EQ = { P: 'Poids du corps', H: 'Haltères', B: 'Barre', C: 'Poulie', M: 'Machine', S: 'Smith', K: 'Kettlebell', E: 'Élastique', T: 'Barre de traction ou anneaux', Z: 'Accessoire' };
 var CAT_LOC = { P: ['sans', 'materiel', 'salle'], H: ['materiel', 'salle'], K: ['materiel', 'salle'], E: ['materiel', 'salle'], T: ['materiel', 'salle'], Z: ['materiel', 'salle'], B: ['salle'], C: ['salle'], M: ['salle'], S: ['salle'] };
 
+/* Exercices qui exigent un banc. b : banc plat (un banc inclinable convient aussi) ; i : banc inclinable. Vérifié par tests/run.py */
+var CAT_BANC = {
+  b: ['Développé couché haltères', 'Développé couché haltères un bras', 'Écartés haltères banc plat', 'Rowing haltère un bras banc', 'Step-up banc haltères', 'Squat pistol sur banc', 'Squat unijambiste sur banc', 'Hip thrust haltère', 'Hip thrust une jambe haltère', 'Hip thrust poids du corps', 'Hip thrust une jambe poids du corps', 'Pont fessier une jambe sur banc', 'Curl Bayesian haltère couché', 'Crunch décliné', 'Step-up haut fessiers'],
+  i: ['Développé incliné haltères', 'Développé incliné haltères un bras', 'Écartés haltères inclinés', 'Curl incliné haltères', 'Curl incliné haltères un bras', 'Rowing haltère appui poitrine sur banc incliné']
+};
+/* Matériel déclarable à la maison : clé, libellé, aide, lettre du catalogue */
+var CAT_MAT = [['halteres', 'Haltères', 'Fixes ou réglables', 'H'], ['kettlebell', 'Kettlebell', '', 'K'], ['banc', 'Banc plat', 'Ou tout banc', ''], ['banc_incl', 'Banc inclinable', 'Dossier réglable', ''], ['traction', 'Barre de traction', 'Ou anneaux, TRX', 'T'], ['elastiques', 'Élastiques', 'Bandes de résistance', 'E'], ['accessoires', 'Accessoires', 'Roue abdominale, swiss ball…', 'Z']];
+var CAT_MAT_DEF = ['halteres', 'traction'];
+
 var Catalogue = {
   list: [], byName: {},
   init: function () {
@@ -123,9 +132,19 @@ var Catalogue = {
       CAT_RAW[g].forEach(function (line) {
         var p = line.split('|'), e = { nom: p[0], groupe: g, eq: p[1], uni: (p[2] || '').indexOf('u') >= 0, adv: (p[2] || '').indexOf('a') >= 0, img: p[3] || '' };
         if (Catalogue.byName[e.nom.toLowerCase() + '|' + g]) return;
+        e.banc = CAT_BANC.i.indexOf(e.nom) >= 0 ? 'i' : CAT_BANC.b.indexOf(e.nom) >= 0 ? 'b' : '';
         Catalogue.byName[e.nom.toLowerCase() + '|' + g] = e; Catalogue.byName[e.nom.toLowerCase()] = Catalogue.byName[e.nom.toLowerCase()] || e; Catalogue.list.push(e);
       });
     });
+  },
+  /* L'exercice est-il réalisable avec le matériel déclaré ? Salle : tout. Maison : lettres du matériel cochées, plus le banc si l'exercice en exige un. Sans matériel : poids du corps, sans banc. */
+  okMat: function (e, d) {
+    var lieu = d.lieu || 'salle'; if (lieu === 'salle') return true;
+    var own = lieu === 'sans' ? [] : (d.materiel || CAT_MAT_DEF);
+    if (e.eq !== 'P') { var ok = false; CAT_MAT.forEach(function (m) { if (m[3] === e.eq && own.indexOf(m[0]) >= 0) ok = true; }); if (!ok) return false; }
+    if (e.banc === 'i') return own.indexOf('banc_incl') >= 0;
+    if (e.banc === 'b') return own.indexOf('banc') >= 0 || own.indexOf('banc_incl') >= 0;
+    return true;
   },
   find: function (nom) { return Catalogue.byName[String(nom || '').toLowerCase()] || null; },
   /* Exercices d'un groupe réalisables à cet endroit, au niveau demandé */

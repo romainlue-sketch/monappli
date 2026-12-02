@@ -1,6 +1,6 @@
 {
  "A homme 25 ans, 178 cm, 72 kg, intermédiaire, muscle, salle, 4x60": {
-  "kcal": 2713,
+  "kcal": 2675,
   "prot": 130,
   "jours": [
    {
@@ -61,7 +61,7 @@
   ]
  },
  "B femme 34 ans, 165 cm, 68 kg, débutante, perte, salle, 3x60": {
-  "kcal": 1648,
+  "kcal": 1631,
   "prot": 136,
   "jours": [
    {
@@ -105,30 +105,29 @@
   ]
  },
  "C homme 58 ans, 175 cm, 90 kg, intermédiaire, force, maison haltères et barre, 3x60": {
-  "kcal": 2401,
+  "kcal": 2375,
   "prot": 162,
   "jours": [
    {
     "nom": "Corps entier A",
-    "min": 62,
+    "min": 61,
     "exos": [
      "Squat gobelet haltère 3x6-10/120s [p]",
-     "Développé au sol haltères 3x6-10/120s [p]",
+     "Développé au sol haltères 3x5-8/150s [p]",
      "Tractions pronation 4x5-8/180s [p]",
      "Soulevé de terre roumain haltères 3x6-10/120s [s]",
      "Développé épaules haltères debout 3x6-10/120s [s]",
-     "Rowing haltère un bras banc 2x6-10/120s [s]",
-     "Gainage planche 2x30-45/45s [a]"
+     "Rowing haltères penché deux bras 2x6-10/120s [s]"
     ]
    },
    {
     "nom": "Corps entier B",
-    "min": 61,
+    "min": 62,
     "exos": [
-     "Squat gobelet kettlebell 4x6-10/120s [p]",
-     "Développé incliné haltères 4x6-10/120s [p]",
-     "Rowing haltères penché deux bras 3x6-10/120s [p]",
-     "Hip thrust haltère 3x6-10/120s [s]",
+     "Squat haltères sur les épaules 4x5-8/150s [p]",
+     "Pompes déclinées (pieds surélevés) 3x6-10/120s [p]",
+     "Rowing haltères penché deux bras 3x5-8/150s [p]",
+     "Pont fessier lesté 3x6-10/120s [s]",
      "Élévations latérales haltères 3x6-10/120s [s]",
      "Tractions prise neutre 2x6-10/120s [s]",
      "Dead bug 2x30-45/45s [a]"
@@ -143,14 +142,14 @@
      "Tractions pronation 3x5-8/180s [p]",
      "Soulevé de terre roumain un bras 3x6-10/120s [s]",
      "Développé épaules haltères assis 3x6-10/120s [s]",
-     "Rowing haltère un bras banc 2x6-10/120s [s]",
+     "Rowing haltères penché deux bras 2x6-10/120s [s]",
      "Gainage planche 2x30-45/45s [a]"
     ]
    }
   ]
  },
  "D débutant 2 séances": {
-  "kcal": 2616,
+  "kcal": 2600,
   "prot": 140,
   "jours": [
    {
@@ -180,7 +179,7 @@
   ]
  },
  "E débutant 3 séances": {
-  "kcal": 2701,
+  "kcal": 2672,
   "prot": 140,
   "jours": [
    {
@@ -224,7 +223,7 @@
   ]
  },
  "F intermédiaire 4 séances": {
-  "kcal": 2768,
+  "kcal": 2730,
   "prot": 140,
   "jours": [
    {
@@ -285,7 +284,7 @@
   ]
  },
  "G avancé 5 séances": {
-  "kcal": 2920,
+  "kcal": 2860,
   "prot": 140,
   "jours": [
    {
@@ -358,7 +357,7 @@
   ]
  },
  "H avancé 6 séances": {
-  "kcal": 3104,
+  "kcal": 3018,
   "prot": 140,
   "jours": [
    {
@@ -439,7 +438,7 @@
   ]
  },
  "I limites épaule + genou": {
-  "kcal": 2768,
+  "kcal": 2730,
   "prot": 140,
   "jours": [
    {
@@ -496,7 +495,7 @@
   ]
  },
  "J sans matériel": {
-  "kcal": 2701,
+  "kcal": 2672,
   "prot": 140,
   "jours": [
    {
@@ -542,7 +541,7 @@
   ]
  },
  "K 55 ans prise de muscle": {
-  "kcal": 2508,
+  "kcal": 2481,
   "prot": 140,
   "jours": [
    {
@@ -587,7 +586,7 @@
   ]
  },
  "L perte de gras IMC élevé": {
-  "kcal": 2211,
+  "kcal": 2188,
   "prot": 156,
   "jours": [
    {
@@ -631,7 +630,7 @@
   ]
  },
  "M force salle intermédiaire": {
-  "kcal": 2516,
+  "kcal": 2481,
   "prot": 140,
   "jours": [
    {
@@ -676,9 +675,9 @@
    },
    {
     "nom": "Bas du corps B",
-    "min": 48,
+    "min": 50,
     "exos": [
-     "Soulevé de terre roumain haltères 3x6-10/120s [p]",
+     "Soulevé de terre roumain haltères 3x5-8/150s [p]",
      "Presse à cuisses 3x6-10/120s [s]",
      "Hip thrust barre 2x6-10/120s [s]",
      "Leg extension 2x8-12/90s [a]",
@@ -691,7 +690,7 @@
   ]
  },
  "N santé 60 ans": {
-  "kcal": 2244,
+  "kcal": 2221,
   "prot": 140,
   "jours": [
    {
@@ -700,10 +699,10 @@
     "exos": [
      "Squat gobelet haltère 3x8-12/90s [p]",
      "Développé au sol haltères 3x8-12/90s [p]",
-     "Tractions assistées à l’élastique 2x8-12/90s [p]",
+     "Tractions pronation 2x8-12/90s [p]",
      "Soulevé de terre roumain haltères 2x10-15/75s [s]",
      "Développé épaules haltères debout 2x10-15/75s [s]",
-     "Rowing haltère un bras banc 2x10-15/75s [s]",
+     "Rowing haltères penché deux bras 2x10-15/75s [s]",
      "Gainage planche 2x30-45/45s [a]",
      "Curl haltères alterné 2x12-15/60s [a]"
     ]
@@ -713,11 +712,11 @@
     "min": 51,
     "exos": [
      "Squat gobelet haltère 3x8-12/90s [p]",
-     "Développé incliné haltères 3x8-12/90s [p]",
-     "Rowing haltère un bras banc 2x8-12/90s [p]",
-     "Hip thrust haltère 2x10-15/75s [s]",
+     "Pompes déclinées (pieds surélevés) 3x8-12/90s [p]",
+     "Rowing haltères penché deux bras 2x8-12/90s [p]",
+     "Pont fessier lesté 2x10-15/75s [s]",
      "Élévations latérales haltères 2x10-15/75s [s]",
-     "Tractions assistées à l’élastique 2x10-15/75s [s]",
+     "Tractions pronation 2x10-15/75s [s]",
      "Gainage planche 2x30-45/45s [a]",
      "Mollets debout haltère un bras 2x12-15/60s [a]",
      "Fentes arrière haltères 2x10-15/75s [s]"
@@ -729,7 +728,7 @@
     "exos": [
      "Squat gobelet haltère 2x8-12/90s [p]",
      "Développé au sol haltères 3x8-12/90s [p]",
-     "Tractions assistées à l’élastique 2x8-12/90s [p]",
+     "Tractions pronation 2x8-12/90s [p]",
      "Soulevé de terre roumain haltères 2x10-15/75s [s]",
      "Développé épaules haltères debout 2x10-15/75s [s]",
      "Gainage planche 2x30-45/45s [a]",
@@ -740,7 +739,7 @@
   ]
  },
  "O force avancé salle 5x75": {
-  "kcal": 2654,
+  "kcal": 2600,
   "prot": 140,
   "jours": [
    {
@@ -811,7 +810,7 @@
   ]
  },
  "P cœur signalé": {
-  "kcal": 2701,
+  "kcal": 2672,
   "prot": 140,
   "jours": [
    {
@@ -853,7 +852,7 @@
   ]
  },
  "Q moins de 18 ans": {
-  "kcal": 2473,
+  "kcal": 2446,
   "prot": 108,
   "jours": [
    {
@@ -897,7 +896,7 @@
   ]
  },
  "R durée libre": {
-  "kcal": 2835,
+  "kcal": 2787,
   "prot": 140,
   "jours": [
    {

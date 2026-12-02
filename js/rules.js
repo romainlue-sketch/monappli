@@ -39,6 +39,8 @@ var RULES = {
     hyperDeb: { principal: [[8, 12], 120], secondaire: [[10, 15], 90], accessoire: [[12, 15], 60] },
     forceLourd: { inter: [[4, 6], 180], avance: [[3, 5], 180], age50: [[5, 8], 180] },
     forcePrincipalLeger: [[6, 10], 120],
+    /* Composés aux haltères chargeables (développés, rowing, roumain) : 5 à 8 répétitions, repos 150 s (charge réaliste avec des haltères) */
+    forceHalteres: [[5, 8], 150],
     forceSecondaire: [[6, 10], 120], forceAccessoire: [[8, 12], 90],
     forceDeb: { principal: [[5, 8], 150], secondaire: [[8, 12], 90], accessoire: [[10, 15], 75] },
     sante: { principal: [[8, 12], 90], secondaire: [[10, 15], 75], accessoire: [[12, 15], 60] },
@@ -48,7 +50,9 @@ var RULES = {
   plafonds: { sante: 3, mineur: 3, coeur: 3 },
   prudence: { mineurRepsMin: 8, coeurRepsMin: 10, coeurRepos: 120 },
   /* ---- Modèle de durée d'une séance (minutes) ---- */
-  temps: { parRep: 3, transition: 30, echauffement: 5, echauffementPrincipal: 1.5, tolerance: 1.1, minimum: 0.7, sansLimite: 85 },
+  temps: { parRep: 3, transition: 30, echauffement: 5, echauffementPrincipal: 1.5, tolerance: 1.1, minimum: 0.7, sansLimite: 85,
+    /* Préférence de séance : part de la durée demandée à remplir avec des exercices complémentaires, et position visée dans la fourchette de volume de chaque muscle (0 = bas, 1 = haut). La durée demandée reste un maximum. */
+    remplissage: { court: 0, equilibre: 0.85, long: 0.95 }, visee: { court: 0, equilibre: 0, long: 0.7 } },
   /* ---- Progression de charge ---- */
   progression: {
     /* pas de charge minimal par matériel (kg) et en livres (lb) */
@@ -66,14 +70,14 @@ var RULES = {
        l'ancien coefficient unique mélangeait les deux. Confiance : moyenne (±10 à 15 % d'écart individuel,
        d'où le calcul adaptatif une fois les données disponibles). */
     palBase: [['1.2', 'Sédentaire', 'Travail assis, peu de marche'], ['1.3', 'Peu actif', 'Debout ou en marche par moments'], ['1.4', 'Actif', 'Souvent debout ou en déplacement'], ['1.55', 'Très actif', 'Travail physique soutenu'], ['1.7', 'Extrêmement actif', 'Travail physique lourd toute la journée']],
-    palParSeance: 0.035, seancesMax: 6, dureeNominale: 75,
+    palParSeance: 0.03, seancesMax: 6, dureeNominale: 75, palAlerte: 1.8,
     proteines: { perte: 2.0, recomp: 2.0, masse: 1.8, force: 1.8, sante: 1.6, maintien: 1.6, plus60: 0.2, plafond: 2.2 },
     refIMC: 27, refSeuilIMC: 30,
     lipidesKg: 0.9, lipidesPartMin: 0.2, lipidesPartMax: 0.35,
     ajust: { perte: -15, perteFort: -20, perteDoux: -10, masse: 10, masseMince: 15, masseFort: 5, recomp: -5, recompMince: 0, maintien: 0 },
     rythme: { perte: [0.005, 0.007], masse: [0.25, 0.5] },    /* perte en part du poids par semaine ; prise en kg par semaine */
     kcalParKg: 7700,
-    adaptatif: { fenetre: 28, jourMini: 14, repasMini: 14, pesees: 6, caloriesMini: 800 }
+    adaptatif: { fenetre: 28, jourMini: 14, repasMini: 14, pesees: 6, caloriesMini: 800, erreurSaisie: 0.10, erreurDensite: 0.20, margeMini: 200, ecartFormule: 0.20 }
   }
 };
 
@@ -246,8 +250,10 @@ var Rules = {
     var span = pts.length ? pts[pts.length - 1].x - pts[0].x : 0;
     if (pts.length < A.pesees || span < A.jourMini || intakes.length < A.repasMini) return { ok: false, pesees: pts.length, repas: intakes.length, jours: Math.round(span) };
     var p = Rules.pente(pts); if (!p) return { ok: false, pesees: pts.length, repas: intakes.length, jours: Math.round(span) };
-    var intake = intakes.reduce(function (a, b) { return a + b; }, 0) / intakes.length, tdee = intake - p.slope * K, marge = 1.96 * (p.se || 0) * K;
-    var q = intakes.length >= 21 && pts.length >= 12 && marge < 300 ? 'bonne' : (intakes.length >= 18 && pts.length >= 8 && marge < 500) ? 'moyenne' : 'faible';
-    return { ok: true, tdee: Math.round(tdee), bas: Math.round(tdee - marge), haut: Math.round(tdee + marge), apport: Math.round(intake), pente: p.slope, penteSemaine: p.slope * 7, qualite: q, pesees: pts.length, repas: intakes.length };
+    var intake = intakes.reduce(function (a, b) { return a + b; }, 0) / intakes.length, tdee = intake - p.slope * K;
+    /* Incertitude : bruit des pesées + erreur de saisie des repas (10 % de l'apport) + densité énergétique du poids perdu ou pris (20 % du déficit estimé) ; jamais moins de 200 kcal */
+    var stat = 1.96 * (p.se || 0) * K, e1 = A.erreurSaisie * intake, e2 = A.erreurDensite * Math.abs(p.slope * K), marge = Math.max(A.margeMini, Math.sqrt(stat * stat + e1 * e1 + e2 * e2));
+    var q = intakes.length >= 21 && pts.length >= 12 && stat < 150 ? 'bonne' : (intakes.length >= 18 && pts.length >= 8 && stat < 250) ? 'moyenne' : 'faible';
+    return { ok: true, tdee: Math.round(tdee), marge: Math.round(marge), margeStat: Math.round(stat), bas: Math.round(tdee - marge), haut: Math.round(tdee + marge), apport: Math.round(intake), pente: p.slope, penteSemaine: p.slope * 7, qualite: q, pesees: pts.length, repas: intakes.length };
   }
 };

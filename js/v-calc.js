@@ -3,8 +3,8 @@
 var Calc = {
   OBJ: [['perte', 'Perte de graisse'], ['maintien', 'Maintien'], ['recomp', 'Recomposition corporelle'], ['masse', 'Prise de masse']],
   ADJ: { perte: RULES.nutrition.ajust.perte, maintien: 0, recomp: RULES.nutrition.ajust.recomp, masse: RULES.nutrition.ajust.masse },
-  LEVELS: [['', 'Automatique (sédentaire + tes séances)'], ['1.2', 'Sédentaire (peu ou pas d’exercice)'], ['1.375', 'Légèrement actif (1 à 3 séances par semaine)'], ['1.55', 'Modérément actif (3 à 5 séances par semaine)'], ['1.725', 'Très actif (6 à 7 séances par semaine)'], ['1.9', 'Extrêmement actif (travail physique et sport)']],
-  autoPal: function (s) { return Rules.pal(1.2, s, 60); },
+  LEVELS: [['', 'Automatique (ton activité de base + tes séances)'], ['1.2', 'Sédentaire (peu ou pas d’exercice)'], ['1.375', 'Total, séances comprises : légèrement actif (1 à 3 séances)'], ['1.55', 'Total, séances comprises : modérément actif (3 à 5 séances)'], ['1.725', 'Total, séances comprises : très actif (6 à 7 séances)'], ['1.9', 'Total, séances comprises : extrêmement actif (travail physique et sport)']],
+  autoPal: function (s) { var p = db.profile || {}; return Rules.pal(p.activite || 1.2, s, p.dureeSeance || 60); },
   read: function () {
     var f = $('#calc-form'); if (!f) return null; var e = f.elements;
     var w = num(e.poids.value), h = num(e.taille.value), a = num(e.age.value), s = num(e.seances.value);
@@ -23,6 +23,7 @@ var Calc = {
     var warn = [];
     if (r.target < r.bmr) warn.push('La cible est inférieure à ton métabolisme basal : déficit important, à éviter sans avis d’un professionnel de santé.');
     if (r.carbs < 0) warn.push('Protéines et lipides dépassent la cible calorique : réduis leurs valeurs par kilo ou augmente la cible.');
+    if (r.pal > RULES.nutrition.palAlerte) warn.push('Coefficient d’activité de ' + fmtN(r.pal, 2).replace('.', ',') + ' : très élevé. Vérifie que ton niveau d’activité de base ne compte pas déjà tes séances de sport, sinon la dépense est surestimée.');
     var kc = function (g, k) { return Math.round(g * k / r.target * 100); };
     return '<div class="grid g-tiles">' + tile('Métabolisme basal', fmtN(r.bmr, 0) + ' <small>kcal</small>', 'Formule de Mifflin-St Jeor') + tile('Dépense quotidienne', fmtN(r.tdee, 0) + ' <small>kcal</small>', 'Coefficient d’activité ×' + fmtN(r.pal, 3)) + tile('Calories de maintien', fmtN(r.tdee, 0) + ' <small>kcal</small>', 'Poids stable, estimation') + tile('Objectif conseillé', fmtN(r.target, 0) + ' <small>kcal</small>', signed(r.adj, 0, '%') + ' par rapport au maintien', { cls: 'pos' }) + '</div>' +
       card('Répartition conseillée', '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nutriment</th><th class="r">Grammes</th><th class="r">kcal</th><th class="r">% des calories</th></tr></thead><tbody><tr><td>Protéines</td><td class="r"><b>' + fmtN(r.prot, 0) + '</b> g</td><td class="r">' + fmtN(r.prot * 4, 0) + '</td><td class="r">' + kc(r.prot, 4) + ' %</td></tr><tr><td>Glucides</td><td class="r"><b>' + fmtN(Math.max(0, r.carbs), 0) + '</b> g</td><td class="r">' + fmtN(Math.max(0, r.carbs) * 4, 0) + '</td><td class="r">' + kc(Math.max(0, r.carbs), 4) + ' %</td></tr><tr><td>Lipides</td><td class="r"><b>' + fmtN(r.lip, 0) + '</b> g</td><td class="r">' + fmtN(r.lip * 9, 0) + '</td><td class="r">' + kc(r.lip, 9) + ' %</td></tr><tr><td>Fibres (repère)</td><td class="r"><b>' + fmtN(r.fib, 0) + '</b> g</td><td class="r">—</td><td class="r">—</td></tr></tbody></table></div>' + warn.map(function (w) { return '<div class="ferr" style="margin-top:10px">' + esc(w) + '</div>'; }).join('') + '<div class="row mt">' + btn('Appliquer à mes objectifs', 'calc.apply', { cls: 'primary', icon: 'check' }) + '</div>');
