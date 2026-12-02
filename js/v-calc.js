@@ -2,9 +2,9 @@
 /* ============ Calculateur calorique ============ */
 var Calc = {
   OBJ: [['perte', 'Perte de graisse'], ['maintien', 'Maintien'], ['recomp', 'Recomposition corporelle'], ['masse', 'Prise de masse']],
-  ADJ: { perte: -15, maintien: 0, recomp: -5, masse: 10 },
-  LEVELS: [['', 'Automatique (selon les séances)'], ['1.2', 'Sédentaire (peu ou pas d’exercice)'], ['1.375', 'Légèrement actif (1 à 3 séances par semaine)'], ['1.55', 'Modérément actif (3 à 5 séances par semaine)'], ['1.725', 'Très actif (6 à 7 séances par semaine)'], ['1.9', 'Extrêmement actif (travail physique et sport)']],
-  autoPal: function (s) { return s <= 0 ? 1.2 : s <= 2 ? 1.375 : s <= 5 ? 1.55 : 1.725; },
+  ADJ: { perte: RULES.nutrition.ajust.perte, maintien: 0, recomp: RULES.nutrition.ajust.recomp, masse: RULES.nutrition.ajust.masse },
+  LEVELS: [['', 'Automatique (sédentaire + tes séances)'], ['1.2', 'Sédentaire (peu ou pas d’exercice)'], ['1.375', 'Légèrement actif (1 à 3 séances par semaine)'], ['1.55', 'Modérément actif (3 à 5 séances par semaine)'], ['1.725', 'Très actif (6 à 7 séances par semaine)'], ['1.9', 'Extrêmement actif (travail physique et sport)']],
+  autoPal: function (s) { return Rules.pal(1.2, s, 60); },
   read: function () {
     var f = $('#calc-form'); if (!f) return null; var e = f.elements;
     var w = num(e.poids.value), h = num(e.taille.value), a = num(e.age.value), s = num(e.seances.value);
@@ -41,17 +41,18 @@ App.views.calc = {
       '<div class="fld"><label>Niveau d’activité</label><select name="niveau" data-inp="calc.upd">' + opt(Calc.LEVELS, '') + '</select></div>' +
       '<div class="fld"><label>Objectif physique</label><select name="objectif" data-inp="calc.upd" data-chg="calc.obj">' + opt(Calc.OBJ, obj) + '</select></div>' +
       '<div class="fld"><label>Ajustement calorique (%)</label><input name="adj" inputmode="decimal" value="' + (Calc.ADJ[obj] != null ? Calc.ADJ[obj] : 0) + '" data-inp="calc.upd"></div>' +
-      '<div class="fld"><label>Protéines (g par kg)</label><input name="protKg" inputmode="decimal" value="2" data-inp="calc.upd"></div>' +
-      '<div class="fld"><label>Lipides (g par kg)</label><input name="lipKg" inputmode="decimal" value="0.9" data-inp="calc.upd"></div></div></form>';
-    return pageHead('Calculateur calorique', '', 'Estime tes besoins énergétiques et tes macros') + card('Mes informations', form + '<div class="note">Tous les champs sont modifiables, y compris le coefficient d’activité et l’ajustement calorique. Les valeurs par défaut sont des repères courants : −15 % pour perdre de la graisse, −5 % pour recomposer, +10 % pour prendre de la masse.</div>') +
+      '<div class="fld"><label>Protéines (g par kg)</label><input name="protKg" inputmode="decimal" value="' + Calc.protDefault(obj) + '" data-inp="calc.upd"></div>' +
+      '<div class="fld"><label>Lipides (g par kg)</label><input name="lipKg" inputmode="decimal" value="' + RULES.nutrition.lipidesKg + '" data-inp="calc.upd"></div></div></form>';
+    return pageHead('Calculateur calorique', '', 'Estime tes besoins énergétiques et tes macros') + card('Mes informations', form + '<div class="note">Tous les champs sont modifiables, y compris le coefficient d’activité et l’ajustement calorique. Les valeurs par défaut sont des repères courants : −15 % pour perdre de la graisse, −5 % pour recomposer, +10 % pour prendre de la masse. Estimation à ±10 à 15 % près : l’appli affine ta dépense réelle quand tu as assez de pesées et de repas saisis.</div>') +
       '<div id="calc-res">' + Calc.resultHtml(Calc.readFromProfile(w, s, obj)) + '</div>' +
       '<div class="note">Ces résultats sont des estimations indicatives. Ils ne constituent pas une prescription médicale ni diététique. En cas de pathologie, de grossesse ou de doute, demande l’avis d’un médecin ou d’un diététicien.</div>';
   },
   mount: function () { var v = Calc.read(); var el = $('#calc-res'); if (el && v) el.innerHTML = Calc.resultHtml(v); }
 };
-Calc.readFromProfile = function (w, s, obj) { var p = db.profile; return { sexe: p.sexe, age: p.age, taille: p.taille, poids: w, seances: s, niveau: '', objectif: obj, adj: Calc.ADJ[obj], protKg: 2, lipKg: 0.9 }; };
+Calc.protDefault = function (obj) { var p = db.profile, w = weightNow(), h = p.taille; if (!isNum(w) || !isNum(h)) return 1.8; return Math.round(Rules.proteinesKg({ objectif: obj === 'maintien' ? 'maintien' : obj, age: p.age || 30, poids: w, taille: h, morpho: 'moyenne' }) * 20) / 20; };
+Calc.readFromProfile = function (w, s, obj) { var p = db.profile; return { sexe: p.sexe, age: p.age, taille: p.taille, poids: w, seances: s, niveau: '', objectif: obj, adj: Calc.ADJ[obj], protKg: Calc.protDefault(obj), lipKg: RULES.nutrition.lipidesKg }; };
 App.inp['calc.upd'] = function () { var v = Calc.read(), el = $('#calc-res'); if (el) el.innerHTML = Calc.resultHtml(v); };
-App.chg['calc.obj'] = function (el) { var f = $('#calc-form'); f.elements.adj.value = Calc.ADJ[el.value] != null ? Calc.ADJ[el.value] : 0; App.inp['calc.upd'](); };
+App.chg['calc.obj'] = function (el) { var f = $('#calc-form'); f.elements.adj.value = Calc.ADJ[el.value] != null ? Calc.ADJ[el.value] : 0; f.elements.protKg.value = Calc.protDefault(el.value); App.inp['calc.upd'](); };
 App.act['calc.apply'] = function () {
   var c = App.state.calcRes; if (!c) return;
   var p = db.profile; p.kcal = Math.round(c.r.target); p.prot = Math.round(c.r.prot); p.lip = Math.round(c.r.lip); p.gluc = Math.round(Math.max(0, c.r.carbs)); p.fib = Math.round(c.r.fib);

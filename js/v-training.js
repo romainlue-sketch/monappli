@@ -40,7 +40,7 @@ var Training = {
     var days = p.days.length ? p.days.map(function (d, di) {
       var rows = d.exos.length ? d.exos.map(function (x, xi) {
         var ex = Training.exo(x.exoId), nom = ex ? ex.nom : (x.nom || 'Exercice supprimé');
-        return '<div class="list-i">' + Training.thumb(ex, x.groupe) + '<div class="grow"><b>' + (xi + 1) + '. ' + esc(nom) + '</b><small>' + x.series + ' × ' + x.reps + (x.kg ? ' · ' + fmtW(x.kg) : '') + (x.repos ? ' · repos ' + x.repos + ' s' : '') + (x.note ? ' · ' + esc(x.note) : '') + '</small></div>' +
+        return '<div class="list-i">' + Training.thumb(ex, x.groupe) + '<div class="grow"><b>' + (xi + 1) + '. ' + esc(nom) + '</b><small>' + x.series + ' × ' + (x.repsMax && x.repsMax > x.reps ? x.reps + '–' + x.repsMax : x.reps) + (x.kg ? ' · ' + fmtW(x.kg) : '') + (x.repos ? ' · repos ' + x.repos + ' s' : '') + (x.note ? ' · ' + esc(x.note) : '') + '</small></div>' +
           ibtn('up', 'tr.movexo', null, { title: 'Monter', data: { p: p.id, d: d.id, e: x.id, dir: -1 } }) + ibtn('down', 'tr.movexo', null, { title: 'Descendre', data: { p: p.id, d: d.id, e: x.id, dir: 1 } }) + ibtn('edit', 'tr.editexo', null, { title: 'Modifier', data: { p: p.id, d: d.id, e: x.id } }) + ibtn('trash', 'tr.delexo', null, { title: 'Retirer', cls: 'danger', data: { p: p.id, d: d.id, e: x.id } }) + '</div>';
       }).join('') : '<p class="muted">Aucun exercice dans cette journée.</p>';
       return card(esc(d.nom) + ' <span class="badge">' + esc(d.groupe || '') + '</span>', rows + '<div class="mt row">' + btn('Ajouter un exercice', 'tr.newexo', { cls: 'sm', icon: 'plus', data: { p: p.id, d: d.id } }) + '</div>', { right: ibtn('up', 'tr.moveday', null, { title: 'Monter', data: { p: p.id, d: d.id, dir: -1 } }) + ibtn('down', 'tr.moveday', null, { title: 'Descendre', data: { p: p.id, d: d.id, dir: 1 } }) + ibtn('edit', 'tr.editday', null, { title: 'Modifier', data: { p: p.id, d: d.id } }) + ibtn('trash', 'tr.delday', null, { title: 'Supprimer', cls: 'danger', data: { p: p.id, d: d.id } }) + btn('Démarrer', 'tr.start', { cls: 'sm primary', icon: 'play', data: { p: p.id, d: d.id } }) });
@@ -58,10 +58,10 @@ var Training = {
     if (!opts.length) { toast('Crée d’abord un exercice dans l’onglet Exercices', 'err'); return; }
     var sel = preset || (x ? x.exoId : opts[0].items[0][0]);
     modalForm({
-      title: x ? 'Modifier l’exercice' : 'Ajouter un exercice', fields: [{ name: 'exoId', label: 'Exercice', type: 'select', options: opts, value: sel }, { name: 'series', label: 'Séries', type: 'number', int: true, min: 1, max: 20, required: true, value: x ? x.series : 3, w: 'half' }, { name: 'reps', label: 'Répétitions', type: 'number', int: true, min: 1, max: 200, required: true, value: x ? x.reps : 10, w: 'half' }, { name: 'kg', label: 'Poids', type: 'number', min: 0, suffix: wUnit(), value: x && x.kg ? dispW(x.kg, 2) : '', w: 'half', hint: 'Laisse vide pour le poids du corps' }, { name: 'repos', label: 'Repos entre séries', type: 'number', int: true, min: 0, max: 900, suffix: 's', value: x ? x.repos : 90, w: 'half' }, { name: 'note', label: 'Commentaires', type: 'textarea', rows: 2, value: x ? x.note : '' }],
+      title: x ? 'Modifier l’exercice' : 'Ajouter un exercice', fields: [{ name: 'exoId', label: 'Exercice', type: 'select', options: opts, value: sel }, { name: 'series', label: 'Séries', type: 'number', int: true, min: 1, max: 20, required: true, value: x ? x.series : 3, w: 'half' }, { name: 'reps', label: 'Répétitions (min)', type: 'number', int: true, min: 1, max: 200, required: true, value: x ? x.reps : 10, w: 'half' }, { name: 'repsMax', label: 'Répétitions max (facultatif)', type: 'number', int: true, min: 1, max: 200, value: x && x.repsMax ? x.repsMax : '', w: 'half', hint: 'Fourchette pour la double progression' }, { name: 'kg', label: 'Poids', type: 'number', min: 0, suffix: wUnit(), value: x && x.kg ? dispW(x.kg, 2) : '', w: 'half', hint: 'Laisse vide pour le poids du corps' }, { name: 'repos', label: 'Repos entre séries', type: 'number', int: true, min: 0, max: 900, suffix: 's', value: x ? x.repos : 90, w: 'half' }, { name: 'note', label: 'Commentaires', type: 'textarea', rows: 2, value: x ? x.note : '' }],
       extraBtn: '<button type="button" class="btn ghost" id="new-exo-btn">Nouvel exercice</button>',
       onSubmit: function (v) {
-        var ex = Training.exo(v.exoId), rec = { exoId: v.exoId, nom: ex ? ex.nom : '', groupe: ex ? ex.groupe : '', series: Math.round(v.series), reps: Math.round(v.reps), kg: v.kg != null ? round(dispToKg(v.kg), 3) : 0, repos: v.repos != null ? Math.round(v.repos) : 90, note: v.note || '' };
+        var ex = Training.exo(v.exoId), rec = { exoId: v.exoId, nom: ex ? ex.nom : '', groupe: ex ? ex.groupe : '', series: Math.round(v.series), reps: Math.round(v.reps), repsMax: v.repsMax != null && v.repsMax > v.reps ? Math.round(v.repsMax) : 0, kg: v.kg != null ? round(dispToKg(v.kg), 3) : 0, repos: v.repos != null ? Math.round(v.repos) : 90, note: v.note || '' };
         if (x) Object.assign(x, rec); else d.exos.push(Object.assign({ id: uid() }, rec));
         save(); render(); toast('Exercice enregistré', 'ok');
       }
@@ -72,7 +72,7 @@ var Training = {
 
   /* ----- séance en cours ----- */
   buildFromDay: function (p, d) {
-    return { id: uid(), date: today(), programId: p.id, dayId: d.id, nom: p.nom + ' · ' + d.nom, debut: Date.now(), exos: d.exos.map(function (x) { var ex = Training.exo(x.exoId), sets = []; for (var i = 0; i < x.series; i++) sets.push({ reps: x.reps, kg: x.kg || 0, done: false }); return { exoId: x.exoId, nom: ex ? ex.nom : x.nom, groupe: ex ? ex.groupe : x.groupe, repos: x.repos == null ? 90 : x.repos, note: x.note || '', sets: sets }; }) };
+    return { id: uid(), date: today(), programId: p.id, dayId: d.id, nom: p.nom + ' · ' + d.nom, debut: Date.now(), exos: d.exos.map(function (x) { var ex = Training.exo(x.exoId), sets = []; for (var i = 0; i < x.series; i++) sets.push({ reps: x.reps, kg: x.kg || 0, done: false }); return { exoId: x.exoId, nom: ex ? ex.nom : x.nom, groupe: ex ? ex.groupe : x.groupe, repos: x.repos == null ? 90 : x.repos, repsMax: x.repsMax || 0, note: x.note || '', sets: sets }; }) };
   },
   start: function (pid, did) {
     if (db.currentSession) { toast('Une séance est déjà en cours', 'err'); go('training/seance'); return; }
@@ -126,7 +126,7 @@ var Training = {
   },
   finish: function () {
     var cs = db.currentSession; if (!cs) return;
-    var exos = cs.exos.map(function (e) { return { exoId: e.exoId, nom: e.nom, groupe: e.groupe, repos: e.repos, note: e.note, sets: e.sets.filter(function (s) { return s.done && !s.w; }).map(function (s) { var o = { reps: s.reps || 0, kg: s.kg || 0, done: true }; if (isNum(s.rir)) o.rir = s.rir; if (s.t) o.t = s.t; return o; }) }; }).filter(function (e) { return e.sets.length; });
+    var exos = cs.exos.map(function (e) { return { exoId: e.exoId, nom: e.nom, groupe: e.groupe, repos: e.repos, repsMax: e.repsMax || 0, note: e.note, sets: e.sets.filter(function (s) { return s.done && !s.w; }).map(function (s) { var o = { reps: s.reps || 0, kg: s.kg || 0, done: true }; if (isNum(s.rir)) o.rir = s.rir; if (s.t) o.t = s.t; return o; }) }; }).filter(function (e) { return e.sets.length; });
     if (!exos.length) { confirmBox('Aucune série n’a été validée. Abandonner cette séance ?', { ok: 'Abandonner', title: 'Séance vide' }).then(function (ok) { if (!ok) return; db.currentSession = null; save(); stopRest(); go('training'); }); return; }
     var prs = [];
     exos.forEach(function (e) {
@@ -139,7 +139,8 @@ var Training = {
     var prev = Training.prevSession(sess), vol = sessionVolume(sess);
     db.sessions.push(sess); db.currentSession = null; save(); stopRest();
     var pv = prev ? sessionVolume(prev) : null;
-    openModal('<div class="dlg-b"><div class="grid g-tiles">' + tile('Durée', sess.duree + ' <small>min</small>') + tile('Séries', sessionSets(sess)) + tile('Volume', fmtN(kgToDisp(vol), 0) + ' <small>' + wUnit() + '</small>', pv ? signed((vol - pv) / (pv || 1) * 100, 1, '%') + ' vs séance précédente' : 'Première séance de ce type') + '</div>' + (prs.length ? '<h3 style="margin:8px 0">Records battus</h3>' + prs.map(function (p) { return '<div class="list-i"><span class="pos">' + icon('trend', 18) + '</span><span class="grow">' + esc(p) + '</span></div>'; }).join('') : '<p class="muted">Aucun record battu cette fois. La régularité fait la progression.</p>') + '</div><div class="dlg-b row" style="justify-content:flex-end"><a class="btn primary" href="#/training/historique" data-act="modal.close">Voir l’historique</a></div>', { title: 'Séance terminée', noFocus: true });
+    App.state.lastSessId = sess.id;
+    openModal('<div class="dlg-b"><div class="grid g-tiles">' + tile('Durée', sess.duree + ' <small>min</small>') + tile('Séries', sessionSets(sess)) + tile('Volume', fmtN(kgToDisp(vol), 0) + ' <small>' + wUnit() + '</small>', pv ? signed((vol - pv) / (pv || 1) * 100, 1, '%') + ' vs séance précédente' : 'Première séance de ce type') + '</div>' + (prs.length ? '<h3 style="margin:8px 0">Records battus</h3>' + prs.map(function (p) { return '<div class="list-i"><span class="pos">' + icon('trend', 18) + '</span><span class="grow">' + esc(p) + '</span></div>'; }).join('') : '<p class="muted">Aucun record battu cette fois. La régularité fait la progression.</p>') + '</div><div class="dlg-b"><b>Comment te sens-tu ? (facultatif)</b><div class="chips" id="fb-f" style="margin-top:6px"><small class="muted" style="width:100%">Fatigue : 1 frais, 5 épuisé</small>' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="chip" data-act="sess.fb" data-k="fatigue" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div><div class="chips" id="fb-d" style="margin-top:8px"><small class="muted" style="width:100%">Douleur pendant la séance</small>' + [['Aucune', 0], ['Gênante', 3], ['Forte', 5]].map(function (o) { return '<button type="button" class="chip" data-act="sess.fb" data-k="douleur" data-v="' + o[1] + '">' + o[0] + '</button>'; }).join('') + '</div></div><div class="dlg-b row" style="justify-content:flex-end"><a class="btn primary" href="#/training/historique" data-act="modal.close">Voir l’historique</a></div>', { title: 'Séance terminée', noFocus: true });
     go('training/historique');
   },
 
@@ -309,4 +310,9 @@ App.act['lib.add'] = function (el) {
 App.act['lib.addall'] = function () {
   var st = App.state, n = 0; Catalogue.search(st.libQ, st.libG, st.libE, st.libU).forEach(function (e) { if (!Catalogue.inMine(e)) { db.exercises.push({ id: uid(), nom: e.nom, groupe: e.groupe, img: '', note: '', custom: false }); n++; } });
   save(); render(); toast(n + ' exercice(s) ajouté(s)', 'ok');
+};
+App.act['sess.fb'] = function (el) {
+  var s = db.sessions.filter(function (x) { return x.id === App.state.lastSessId; })[0]; if (!s) return;
+  s[el.dataset.k] = Number(el.dataset.v); save();
+  Array.prototype.forEach.call(el.parentNode.querySelectorAll('.chip'), function (c) { c.classList.toggle('on', c === el); });
 };

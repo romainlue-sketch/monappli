@@ -16,12 +16,32 @@ var Plus = {
     if (n < 4 || (db.profile.wSnooze && db.profile.wSnooze > t)) return '';
     return '<div class="banner"><div><b>Dernière pesée il y a ' + n + ' jours</b><br><small>Une pesée régulière rend la courbe et le calcul de tes besoins plus fiables.</small></div><div class="row">' + btn('Ajouter mon poids', 'q.poids', { cls: 'primary sm' }) + btn('Plus tard', 'plus.wsnooze', { cls: 'sm' }) + '</div></div>';
   },
-  /* Semaine de décharge : 6 semaines de suite avec au moins 2 séances */
+  /* Récupération : plusieurs signaux ; une décharge est seulement SUGGÉRÉE (jamais de changement automatique) */
+  recoveryState: function () {
+    var t = today(), R = RULES.recup, w14 = addDays(t, -13), w42 = addDays(t, -41), keys = {}, i;
+    db.sessions.forEach(function (s) { (s.exos || []).forEach(function (e) { var k = exoKey(e); (keys[k] = keys[k] || []).push(s); }); });
+    var drops = [];
+    Object.keys(keys).forEach(function (k) {
+      var h = exoHistory(k), rec = h.filter(function (x) { return x.date >= w14; }), old = h.filter(function (x) { return x.date < w14 && x.date >= w42; });
+      if (rec.length < 1 || old.length < 2 || !old.some(function (x) { return x.e1rm > 0; })) return;
+      var best = Math.max.apply(null, old.map(function (x) { return x.e1rm; })), now = Math.max.apply(null, rec.map(function (x) { return x.e1rm; }));
+      if (best > 0) drops.push((best - now) / best);
+    });
+    drops.sort(function (a, b) { return a - b; });
+    var med = drops.length >= 2 ? (drops.length % 2 ? drops[(drops.length - 1) / 2] : (drops[drops.length / 2 - 1] + drops[drops.length / 2]) / 2) : NaN;
+    var rirs = []; db.sessions.forEach(function (s) { if (s.date >= w14) (s.exos || []).forEach(function (e) { (e.sets || []).forEach(function (x) { if (x.done !== false && !x.w && isNum(x.rir)) rirs.push(x.rir); }); }); });
+    var slp = []; for (i = 0; i < 7; i++) { var dd = db.daily && db.daily[addDays(t, -i)]; if (dd && dd.sommeil) slp.push(dd.sommeil); }
+    var last3 = db.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).filter(function (s) { return s.date >= w14; }).slice(0, 3);
+    var fat = last3.filter(function (s) { return isNum(s.fatigue); }).map(function (s) { return s.fatigue; }), dou = last3.filter(function (s) { return isNum(s.douleur); }).map(function (s) { return s.douleur; });
+    var wk = weekRange(t).from, n = 0; for (i = 1; i <= 12; i++) { var f = addDays(wk, -7 * i); if (sessionsIn(f, addDays(f, 6)).length < 2) break; n++; }
+    return Rules.recovery({ e1rmBaisse: med, rirMoyen: rirs.length ? avg(rirs) : NaN, rirSeries: rirs.length, sommeilMoyen: slp.length ? avg(slp) : NaN, sommeilNuits: slp.length, fatigue: fat.length ? avg(fat) : NaN, douleur: dou.length ? Math.max.apply(null, dou) : NaN, semaines: n });
+  },
   deloadBanner: function () {
     var p = db.profile, t = today(); if (p.decSnooze && p.decSnooze > t) return '';
-    var w = weekRange(t).from, i;
-    for (i = 1; i <= 6; i++) { var f = addDays(w, -7 * i); if (sessionsIn(f, addDays(f, 6)).length < 2) return ''; }
-    return '<div class="banner"><div><b>6 semaines d’entraînement d’affilée</b><br><small>Une semaine de décharge peut aider à récupérer : mêmes exercices, charges réduites de 10 à 20 % et une ou deux séries en moins. Rien d’obligatoire : si tu te sens en forme, continue.</small></div><div class="row">' + btn('Compris', 'plus.decsnooze', { cls: 'sm' }) + '</div></div>';
+    var r = Plus.recoveryState(), h = '';
+    if (r.douleur) h += '<div class="banner"><div><b>Douleur notée à la fin d’une séance récente</b><br><small>Ménage la zone concernée et choisis un autre exercice. Si la douleur persiste, demande l’avis d’un kiné ou d’un médecin.</small></div><div class="row">' + btn('Compris', 'plus.decsnooze', { cls: 'sm' }) + '</div></div>';
+    if (r.suggerer) h += '<div class="banner"><div><b>Ta récupération semble limite</b><br><small>Signaux : ' + r.rouges.map(esc).join(', ') + '. Une semaine de décharge peut aider : mêmes exercices, charges réduites de 10 à 20 % et une ou deux séries en moins. C’est une suggestion, ton programme ne change pas. Si tu te sens en forme, continue.</small></div><div class="row">' + btn('Compris', 'plus.decsnooze', { cls: 'sm' }) + '</div></div>';
+    return h;
   },
   reminders: function () { return Plus.backupBanner() + Plus.weighBanner() + Plus.deloadBanner(); },
 
@@ -48,21 +68,20 @@ var Plus = {
 
   /* ----- Calories adaptatives ----- */
   adaptive: function () {
-    var t = today(), from = addDays(t, -28), w = dailyWeights().filter(function (x) { return x.date >= from; }), days = {};
+    var A = RULES.nutrition.adaptatif, t = today(), from = addDays(t, -A.fenetre), w = dailyWeights().filter(function (x) { return x.date >= from; }), days = {};
     db.nutrition.forEach(function (n) { if (n.date >= from && n.date <= t) days[n.date] = (days[n.date] || 0) + n.kcal; });
-    var logged = Object.keys(days).filter(function (d) { return days[d] >= 800 && d < t; });
-    if (w.length < 4 || logged.length < 14 || parseYmd(w[w.length - 1].date) - parseYmd(w[0].date) < 14 * 86400000) return { ok: false, w: w.length, n: logged.length };
-    var x0 = parseYmd(w[0].date), xs = w.map(function (p) { return (parseYmd(p.date) - x0) / 86400000; }), ys = w.map(function (p) { return p.kg; });
-    var mx = avg(xs), my = avg(ys), num_ = 0, den = 0; xs.forEach(function (x, i) { num_ += (x - mx) * (ys[i] - my); den += (x - mx) * (x - mx); });
-    var slope = den ? num_ / den : 0, intake = avg(logged.map(function (d) { return days[d]; }));
-    return { ok: true, tdee: Math.round(intake - slope * 7700), intake: Math.round(intake), slope: slope * 7, n: logged.length };
+    var logged = Object.keys(days).filter(function (d) { return days[d] >= A.caloriesMini && d < t; });
+    var x0 = w.length ? parseYmd(w[0].date) : 0, pts = w.map(function (p) { return { x: (parseYmd(p.date) - x0) / 86400000, kg: p.kg }; });
+    var r = Rules.adaptiveTdee(pts, logged.map(function (d) { return days[d]; }));
+    if (!r.ok) return { ok: false, w: w.length, n: logged.length };
+    return { ok: true, tdee: r.tdee, bas: r.bas, haut: r.haut, intake: r.apport, slope: r.penteSemaine, n: r.repas, qualite: r.qualite };
   },
   adaptiveCard: function () {
-    var a = Plus.adaptive(), p = db.profile, adj = (typeof Calc !== 'undefined' && Calc.ADJ[p.objectif]) || 0;
-    if (!a.ok) return card('Calories adaptées à ton corps', '<p class="muted">Il faut au moins 4 pesées sur 2 semaines et 14 jours de repas saisis (sur les 4 dernières semaines). Tu en as ' + a.w + ' pesée(s) et ' + a.n + ' jour(s) de repas. Avec ces données, l’appli estimera ta dépense réelle.</p>');
+    var a = Plus.adaptive(), p = db.profile, adj = (typeof Calc !== 'undefined' && Calc.ADJ[p.objectif]) || 0, A = RULES.nutrition.adaptatif;
+    if (!a.ok) return card('Calories adaptées à ton corps', '<p class="muted">Il faut au moins ' + A.pesees + ' pesées sur 2 semaines et ' + A.jourMini + ' jours de repas saisis (sur les ' + A.fenetre + ' derniers jours). Tu en as ' + a.w + ' pesée(s) et ' + a.n + ' jour(s) de repas. Avec ces données, l’appli estimera ta dépense réelle.</p>');
     var target = Math.round(a.tdee * (1 + adj / 100) / 10) * 10;
-    return card('Calories adaptées à ton corps', '<div class="list-i"><div class="grow"><b>Dépense estimée : ' + a.tdee + ' kcal/jour</b><small>Moyenne mangée ' + a.intake + ' kcal sur ' + a.n + ' jours, poids ' + (a.slope >= 0 ? '+' : '') + fmtN(kgToDisp(a.slope), 2) + ' ' + wUnit() + ' par semaine</small></div></div>' +
-      '<div class="note">Cible suggérée pour ton objectif (' + (adj >= 0 ? '+' : '') + adj + ' %) : <b>' + target + ' kcal</b>' + (p.kcal ? ' (actuellement ' + p.kcal + ')' : '') + '. Estimation basée sur 7 700 kcal par kg de poids, précise seulement si tu saisis tout ce que tu manges.</div>' +
+    return card('Calories adaptées à ton corps', '<div class="list-i"><div class="grow"><b>Dépense estimée : ' + a.tdee + ' kcal/jour</b><small>Entre ' + a.bas + ' et ' + a.haut + ' · fiabilité ' + a.qualite + ' · moyenne mangée ' + a.intake + ' kcal sur ' + a.n + ' jours · poids ' + (a.slope >= 0 ? '+' : '') + fmtN(kgToDisp(a.slope), 2) + ' ' + wUnit() + ' par semaine</small></div></div>' +
+      '<div class="note">Cible suggérée pour ton objectif (' + (adj >= 0 ? '+' : '') + adj + ' %) : <b>' + target + ' kcal</b>' + (p.kcal ? ' (actuellement ' + p.kcal + ')' : '') + '. Estimation : dépense = calories moyennes mangées − (variation de poids en kg par jour × 7 700). Elle est robuste aux pesées isolées, mais l’eau et le glycogène brouillent le poids sur quelques jours ; elle n’est juste que si tu saisis tout ce que tu manges. Rien n’est appliqué sans ton accord.</div>' +
       '<div class="mt">' + btn('Appliquer cette cible', 'plus.adapt', { cls: 'sm', data: { v: target } }) + '</div>');
   },
 

@@ -1,0 +1,966 @@
+{
+ "A homme 25 ans, 178 cm, 72 kg, intermédiaire, muscle, salle, 4x60": {
+  "kcal": 2713,
+  "prot": 130,
+  "jours": [
+   {
+    "nom": "Haut du corps A",
+    "min": 61,
+    "exos": [
+     "Développé couché barre 4x6-8/150s [p]",
+     "Tractions pronation 3x6-8/150s [p]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Rowing barre penché 3x8-12/105s [s]",
+     "Élévations latérales haltères 2x10-15/75s [a]",
+     "Curl barre EZ 2x10-15/75s [a]",
+     "Extension poulie haute corde 2x10-15/75s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps A",
+    "min": 51,
+    "exos": [
+     "Squat barre 3x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Fentes marchées haltères 3x8-12/105s [s]",
+     "Leg curl allongé 2x10-15/75s [a]",
+     "Mollets debout machine 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]",
+     "Kickback poulie fessier 2x10-15/75s [a]",
+     "Leg extension unilatéral 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps B",
+    "min": 56,
+    "exos": [
+     "Développé incliné haltères 4x6-8/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-8/150s [p]",
+     "Développé épaules haltères assis 3x8-12/105s [s]",
+     "Tirage vertical prise large 3x8-12/105s [s]",
+     "Oiseau machine (reverse pec deck) 2x10-15/75s [a]",
+     "Curl marteau 2x10-15/75s [a]",
+     "Dips machine 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps B",
+    "min": 48,
+    "exos": [
+     "Soulevé de terre roumain haltères 3x6-8/150s [p]",
+     "Presse à cuisses 3x8-12/105s [s]",
+     "Hip thrust barre 2x8-12/105s [s]",
+     "Leg extension 2x10-15/75s [a]",
+     "Mollets assis machine 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Abduction machine 2x10-15/75s [a]",
+     "Leg curl assis 2x10-15/75s [a]"
+    ]
+   }
+  ]
+ },
+ "B femme 34 ans, 165 cm, 68 kg, débutante, perte, salle, 3x60": {
+  "kcal": 1648,
+  "prot": 136,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Tirage horizontal poulie prise serrée 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé incliné haltères 3x8-12/120s [p]",
+     "Tirage horizontal poulie prise serrée 2x8-12/120s [p]",
+     "Hip thrust machine 2x10-15/90s [s]",
+     "Élévations latérales haltères 2x10-15/90s [s]",
+     "Tirage vertical prise large 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 44,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "C homme 58 ans, 175 cm, 90 kg, intermédiaire, force, maison haltères et barre, 3x60": {
+  "kcal": 2401,
+  "prot": 162,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 62,
+    "exos": [
+     "Squat gobelet haltère 3x6-10/120s [p]",
+     "Développé au sol haltères 3x6-10/120s [p]",
+     "Tractions pronation 4x5-8/180s [p]",
+     "Soulevé de terre roumain haltères 3x6-10/120s [s]",
+     "Développé épaules haltères debout 3x6-10/120s [s]",
+     "Rowing haltère un bras banc 2x6-10/120s [s]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 61,
+    "exos": [
+     "Squat gobelet kettlebell 4x6-10/120s [p]",
+     "Développé incliné haltères 4x6-10/120s [p]",
+     "Rowing haltères penché deux bras 3x6-10/120s [p]",
+     "Hip thrust haltère 3x6-10/120s [s]",
+     "Élévations latérales haltères 3x6-10/120s [s]",
+     "Tractions prise neutre 2x6-10/120s [s]",
+     "Dead bug 2x30-45/45s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 59,
+    "exos": [
+     "Squat gobelet haltère 3x6-10/120s [p]",
+     "Pompes 3x6-10/120s [p]",
+     "Tractions pronation 3x5-8/180s [p]",
+     "Soulevé de terre roumain un bras 3x6-10/120s [s]",
+     "Développé épaules haltères assis 3x6-10/120s [s]",
+     "Rowing haltère un bras banc 2x6-10/120s [s]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   }
+  ]
+ },
+ "D débutant 2 séances": {
+  "kcal": 2616,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 48,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 3x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Tirage horizontal poulie prise serrée 2x10-15/90s [s]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 48,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé incliné haltères 3x8-12/120s [p]",
+     "Tirage horizontal poulie prise serrée 3x8-12/120s [p]",
+     "Hip thrust machine 2x10-15/90s [s]",
+     "Élévations latérales haltères 2x10-15/90s [s]",
+     "Tirage vertical prise large 2x10-15/90s [s]"
+    ]
+   }
+  ]
+ },
+ "E débutant 3 séances": {
+  "kcal": 2701,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Tirage horizontal poulie prise serrée 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé incliné haltères 3x8-12/120s [p]",
+     "Tirage horizontal poulie prise serrée 2x8-12/120s [p]",
+     "Hip thrust machine 2x10-15/90s [s]",
+     "Élévations latérales haltères 2x10-15/90s [s]",
+     "Tirage vertical prise large 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 44,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "F intermédiaire 4 séances": {
+  "kcal": 2768,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Haut du corps A",
+    "min": 61,
+    "exos": [
+     "Développé couché barre 4x6-8/150s [p]",
+     "Tractions pronation 3x6-8/150s [p]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Rowing barre penché 3x8-12/105s [s]",
+     "Élévations latérales haltères 2x10-15/75s [a]",
+     "Curl barre EZ 2x10-15/75s [a]",
+     "Extension poulie haute corde 2x10-15/75s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps A",
+    "min": 51,
+    "exos": [
+     "Squat barre 3x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Fentes marchées haltères 3x8-12/105s [s]",
+     "Leg curl allongé 2x10-15/75s [a]",
+     "Mollets debout machine 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]",
+     "Kickback poulie fessier 2x10-15/75s [a]",
+     "Leg extension unilatéral 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps B",
+    "min": 56,
+    "exos": [
+     "Développé incliné haltères 4x6-8/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-8/150s [p]",
+     "Développé épaules haltères assis 3x8-12/105s [s]",
+     "Tirage vertical prise large 3x8-12/105s [s]",
+     "Oiseau machine (reverse pec deck) 2x10-15/75s [a]",
+     "Curl marteau 2x10-15/75s [a]",
+     "Dips machine 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps B",
+    "min": 48,
+    "exos": [
+     "Soulevé de terre roumain haltères 3x6-8/150s [p]",
+     "Presse à cuisses 3x8-12/105s [s]",
+     "Hip thrust barre 2x8-12/105s [s]",
+     "Leg extension 2x10-15/75s [a]",
+     "Mollets assis machine 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Abduction machine 2x10-15/75s [a]",
+     "Leg curl assis 2x10-15/75s [a]"
+    ]
+   }
+  ]
+ },
+ "G avancé 5 séances": {
+  "kcal": 2920,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Push (pecs, épaules, triceps)",
+    "min": 57,
+    "exos": [
+     "Développé couché barre 4x6-8/150s [p]",
+     "Développé incliné haltères 3x8-12/105s [s]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Élévations latérales haltères 3x10-15/75s [a]",
+     "Extension poulie haute corde 3x10-15/75s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 3x10-15/75s [a]",
+     "Dips machine 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Pull (dos, biceps)",
+    "min": 55,
+    "exos": [
+     "Tractions pronation 4x6-8/150s [p]",
+     "Rowing barre penché 4x6-8/150s [p]",
+     "Oiseau machine (reverse pec deck) 3x10-15/75s [a]",
+     "Curl barre EZ 3x10-15/75s [a]",
+     "Crunch poulie haute à genoux 3x10-15/75s [a]",
+     "Curl marteau 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Jambes",
+    "min": 62,
+    "exos": [
+     "Squat barre 4x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Fentes marchées haltères 3x8-12/105s [s]",
+     "Leg curl allongé 3x10-15/75s [a]",
+     "Mollets debout machine 3x10-15/75s [a]",
+     "Gainage planche 3x30-45/45s [a]",
+     "Kickback poulie fessier 3x10-15/75s [a]",
+     "Leg extension 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps",
+    "min": 63,
+    "exos": [
+     "Développé couché haltères 4x6-8/150s [p]",
+     "Tirage vertical prise large 4x6-8/150s [p]",
+     "Développé épaules haltères assis 3x8-12/105s [s]",
+     "Tirage horizontal poulie prise serrée 3x8-12/105s [s]",
+     "Élévations latérales poulie basse un bras 3x10-15/75s [a]",
+     "Curl haltères alterné 3x10-15/75s [a]",
+     "Extension poulie haute barre V 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps",
+    "min": 71,
+    "exos": [
+     "Presse à cuisses 4x6-8/150s [p]",
+     "Soulevé de terre roumain haltères 3x8-12/105s [s]",
+     "Squat bulgare haltères 3x8-12/105s [s]",
+     "Leg curl assis 3x10-15/75s [a]",
+     "Mollets assis machine 3x10-15/75s [a]",
+     "Crunch poulie haute à genoux 3x10-15/75s [a]",
+     "Abduction machine 3x10-15/75s [a]",
+     "Leg extension unilatéral 3x10-15/75s [a]",
+     "Hip thrust barre 3x8-12/105s [s]"
+    ]
+   }
+  ]
+ },
+ "H avancé 6 séances": {
+  "kcal": 3104,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Push (pecs, épaules, triceps)",
+    "min": 49,
+    "exos": [
+     "Développé couché barre 4x6-8/150s [p]",
+     "Développé incliné haltères 3x8-12/105s [s]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Élévations latérales haltères 2x10-15/75s [a]",
+     "Extension poulie haute corde 3x10-15/75s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Pull (dos, biceps)",
+    "min": 53,
+    "exos": [
+     "Tractions pronation 4x6-8/150s [p]",
+     "Rowing barre penché 4x6-8/150s [p]",
+     "Oiseau machine (reverse pec deck) 2x10-15/75s [a]",
+     "Curl barre EZ 3x10-15/75s [a]",
+     "Crunch poulie haute à genoux 3x10-15/75s [a]",
+     "Curl marteau corde poulie basse 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Jambes",
+    "min": 62,
+    "exos": [
+     "Squat barre 4x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Fentes marchées haltères 3x8-12/105s [s]",
+     "Leg curl allongé 3x10-15/75s [a]",
+     "Mollets debout machine 3x10-15/75s [a]",
+     "Gainage planche 3x30-45/45s [a]",
+     "Kickback poulie fessier 3x10-15/75s [a]",
+     "Leg extension unilatéral 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Push (pecs, épaules, triceps)",
+    "min": 48,
+    "exos": [
+     "Développé incliné barre 4x6-8/150s [p]",
+     "Développé couché haltères 3x8-12/105s [s]",
+     "Développé épaules haltères assis 3x8-12/105s [s]",
+     "Élévations latérales poulie basse un bras 2x10-15/75s [a]",
+     "Dips machine 3x10-15/75s [a]",
+     "Pec deck 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Pull (dos, biceps)",
+    "min": 45,
+    "exos": [
+     "Tirage horizontal poulie prise serrée 4x6-8/150s [p]",
+     "Tirage vertical prise large 4x6-8/150s [p]",
+     "Face pull poulie corde 2x10-15/75s [a]",
+     "Curl marteau 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 3x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Jambes",
+    "min": 62,
+    "exos": [
+     "Soulevé de terre roumain haltères 4x6-8/150s [p]",
+     "Presse à cuisses 3x8-12/105s [s]",
+     "Hip thrust barre 3x8-12/105s [s]",
+     "Leg extension 3x10-15/75s [a]",
+     "Mollets assis machine 3x10-15/75s [a]",
+     "Gainage planche 3x30-45/45s [a]",
+     "Abduction machine 3x10-15/75s [a]",
+     "Leg curl assis 3x10-15/75s [a]"
+    ]
+   }
+  ]
+ },
+ "I limites épaule + genou": {
+  "kcal": 2768,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Haut du corps A",
+    "min": 59,
+    "exos": [
+     "Développé couché barre 4x6-8/150s [p]",
+     "Tirage vertical prise large 3x6-8/150s [p]",
+     "Rowing barre penché 3x8-12/105s [s]",
+     "Face pull poulie corde 3x10-15/75s [a]",
+     "Curl barre EZ 2x10-15/75s [a]",
+     "Extension poulie haute corde 2x10-15/75s [a]",
+     "Curl marteau corde poulie basse 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps A",
+    "min": 41,
+    "exos": [
+     "Soulevé de terre roumain barre 3x6-8/150s [p]",
+     "Hip thrust barre 3x8-12/105s [s]",
+     "Kickback poulie fessier 2x8-12/105s [s]",
+     "Leg curl allongé 2x10-15/75s [a]",
+     "Mollets debout machine 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps B",
+    "min": 54,
+    "exos": [
+     "Développé couché haltères 4x6-8/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-8/150s [p]",
+     "Tirage vertical prise neutre 3x8-12/105s [s]",
+     "Oiseau haltères penché 3x10-15/75s [a]",
+     "Curl marteau 2x10-15/75s [a]",
+     "Développé couché prise serrée triceps 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps B",
+    "min": 37,
+    "exos": [
+     "Soulevé de terre roumain haltères 3x6-8/150s [p]",
+     "Hip thrust machine 2x8-12/105s [s]",
+     "Abduction machine 2x8-12/105s [s]",
+     "Leg curl assis 2x10-15/75s [a]",
+     "Mollets assis machine 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   }
+  ]
+ },
+ "J sans matériel": {
+  "kcal": 2701,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 50,
+    "exos": [
+     "Squat poids du corps 3x8-12/120s [p]",
+     "Pompes inclinées (mains surélevées) 3x8-12/120s [p]",
+     "Superman 3x8-12/120s [p]",
+     "Good morning poids du corps 2x10-15/90s [s]",
+     "Pompes pike 2x10-15/90s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Curl serviette en isométrie 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 50,
+    "exos": [
+     "Squat poids du corps 3x8-12/120s [p]",
+     "Pompes larges 3x8-12/120s [p]",
+     "Superman 3x8-12/120s [p]",
+     "Pont fessier 2x10-15/90s [s]",
+     "Pompes pike 2x10-15/90s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Mollets une jambe sur marche 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 54,
+    "exos": [
+     "Squat poids du corps 3x8-12/120s [p]",
+     "Pompes inclinées (mains surélevées) 3x8-12/120s [p]",
+     "Superman 3x8-12/120s [p]",
+     "Good morning poids du corps 2x10-15/90s [s]",
+     "Pompes pike 2x10-15/90s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Curl serviette en isométrie 2x12-15/60s [a]",
+     "Mollets une jambe sur marche 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "K 55 ans prise de muscle": {
+  "kcal": 2508,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 63,
+    "exos": [
+     "Squat barre 3x6-8/150s [p]",
+     "Développé couché barre 3x6-8/150s [p]",
+     "Tractions pronation 3x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Rowing barre penché 3x8-12/105s [s]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 62,
+    "exos": [
+     "Presse à cuisses 4x6-8/150s [p]",
+     "Développé incliné haltères 3x6-8/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-8/150s [p]",
+     "Hip thrust barre 3x8-12/105s [s]",
+     "Élévations latérales haltères 3x8-12/105s [s]",
+     "Tirage vertical prise large 2x8-12/105s [s]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 60,
+    "exos": [
+     "Squat barre 3x6-8/150s [p]",
+     "Développé couché haltères 3x6-8/150s [p]",
+     "Tractions pronation 3x6-8/150s [p]",
+     "Soulevé de terre roumain haltères 3x8-12/105s [s]",
+     "Développé épaules haltères assis 3x8-12/105s [s]",
+     "Rowing barre penché 2x8-12/105s [s]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]"
+    ]
+   }
+  ]
+ },
+ "L perte de gras IMC élevé": {
+  "kcal": 2211,
+  "prot": 156,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Tirage horizontal poulie prise serrée 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé incliné haltères 3x8-12/120s [p]",
+     "Tirage horizontal poulie prise serrée 2x8-12/120s [p]",
+     "Hip thrust machine 2x10-15/90s [s]",
+     "Élévations latérales haltères 2x10-15/90s [s]",
+     "Tirage vertical prise large 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 44,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "M force salle intermédiaire": {
+  "kcal": 2516,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Haut du corps A",
+    "min": 64,
+    "exos": [
+     "Développé couché barre 4x4-6/180s [p]",
+     "Tractions pronation 4x4-6/180s [p]",
+     "Développé militaire barre debout 3x6-10/120s [s]",
+     "Rowing barre penché 3x6-10/120s [s]",
+     "Élévations latérales haltères 2x8-12/90s [a]",
+     "Curl barre EZ 2x8-12/90s [a]",
+     "Extension poulie haute corde 2x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps A",
+    "min": 53,
+    "exos": [
+     "Squat barre 4x4-6/180s [p]",
+     "Soulevé de terre roumain barre 3x6-10/120s [s]",
+     "Fentes marchées haltères 3x6-10/120s [s]",
+     "Leg curl allongé 2x8-12/90s [a]",
+     "Mollets debout machine 2x8-12/90s [a]",
+     "Crunch poulie haute à genoux 2x8-12/90s [a]",
+     "Kickback poulie fessier 2x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps B",
+    "min": 63,
+    "exos": [
+     "Développé incliné barre 4x4-6/180s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-10/120s [p]",
+     "Développé épaules haltères assis 3x6-10/120s [s]",
+     "Tirage vertical prise large 3x6-10/120s [s]",
+     "Oiseau machine (reverse pec deck) 2x8-12/90s [a]",
+     "Curl marteau 2x8-12/90s [a]",
+     "Dips machine 2x8-12/90s [a]",
+     "Pec deck 2x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps B",
+    "min": 48,
+    "exos": [
+     "Soulevé de terre roumain haltères 3x6-10/120s [p]",
+     "Presse à cuisses 3x6-10/120s [s]",
+     "Hip thrust barre 2x6-10/120s [s]",
+     "Leg extension 2x8-12/90s [a]",
+     "Mollets assis machine 2x8-12/90s [a]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Abduction machine 2x8-12/90s [a]",
+     "Leg curl assis 2x8-12/90s [a]"
+    ]
+   }
+  ]
+ },
+ "N santé 60 ans": {
+  "kcal": 2244,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 47,
+    "exos": [
+     "Squat gobelet haltère 3x8-12/90s [p]",
+     "Développé au sol haltères 3x8-12/90s [p]",
+     "Tractions assistées à l’élastique 2x8-12/90s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/75s [s]",
+     "Développé épaules haltères debout 2x10-15/75s [s]",
+     "Rowing haltère un bras banc 2x10-15/75s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Curl haltères alterné 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 51,
+    "exos": [
+     "Squat gobelet haltère 3x8-12/90s [p]",
+     "Développé incliné haltères 3x8-12/90s [p]",
+     "Rowing haltère un bras banc 2x8-12/90s [p]",
+     "Hip thrust haltère 2x10-15/75s [s]",
+     "Élévations latérales haltères 2x10-15/75s [s]",
+     "Tractions assistées à l’élastique 2x10-15/75s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Mollets debout haltère un bras 2x12-15/60s [a]",
+     "Fentes arrière haltères 2x10-15/75s [s]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 44,
+    "exos": [
+     "Squat gobelet haltère 2x8-12/90s [p]",
+     "Développé au sol haltères 3x8-12/90s [p]",
+     "Tractions assistées à l’élastique 2x8-12/90s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/75s [s]",
+     "Développé épaules haltères debout 2x10-15/75s [s]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Mollets debout haltère un bras 2x12-15/60s [a]",
+     "Extension nuque haltère deux mains 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "O force avancé salle 5x75": {
+  "kcal": 2654,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Push (pecs, épaules, triceps)",
+    "min": 62,
+    "exos": [
+     "Développé couché barre 5x3-5/180s [p]",
+     "Développé incliné haltères 3x6-10/120s [s]",
+     "Développé militaire barre debout 3x6-10/120s [s]",
+     "Élévations latérales haltères 3x8-12/90s [a]",
+     "Extension poulie haute corde 3x8-12/90s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 3x8-12/90s [a]",
+     "Dips machine 2x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Pull (dos, biceps)",
+    "min": 66,
+    "exos": [
+     "Tractions pronation 5x3-5/180s [p]",
+     "Rowing barre penché 5x3-5/180s [p]",
+     "Oiseau machine (reverse pec deck) 3x8-12/90s [a]",
+     "Curl barre EZ 3x8-12/90s [a]",
+     "Crunch poulie haute à genoux 3x8-12/90s [a]",
+     "Curl marteau 3x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Jambes",
+    "min": 69,
+    "exos": [
+     "Squat barre 5x3-5/180s [p]",
+     "Soulevé de terre roumain barre 3x6-10/120s [s]",
+     "Fentes marchées haltères 3x6-10/120s [s]",
+     "Leg curl allongé 3x8-12/90s [a]",
+     "Mollets debout machine 3x8-12/90s [a]",
+     "Gainage planche 3x30-45/45s [a]",
+     "Kickback poulie fessier 3x8-12/90s [a]",
+     "Leg extension 3x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Haut du corps",
+    "min": 66,
+    "exos": [
+     "Développé couché Smith 5x3-5/180s [p]",
+     "Tirage vertical prise large 4x6-10/120s [p]",
+     "Développé épaules haltères assis 3x6-10/120s [s]",
+     "Tirage horizontal poulie prise serrée 3x6-10/120s [s]",
+     "Élévations latérales poulie basse un bras 3x8-12/90s [a]",
+     "Curl haltères alterné 2x8-12/90s [a]",
+     "Extension poulie haute barre V 2x8-12/90s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps",
+    "min": 64,
+    "exos": [
+     "Presse à cuisses 5x3-5/180s [p]",
+     "Soulevé de terre roumain haltères 3x6-10/120s [s]",
+     "Squat bulgare haltères 3x6-10/120s [s]",
+     "Leg curl assis 3x8-12/90s [a]",
+     "Mollets assis machine 3x8-12/90s [a]",
+     "Crunch poulie haute à genoux 3x8-12/90s [a]",
+     "Abduction machine 3x8-12/90s [a]"
+    ]
+   }
+  ]
+ },
+ "P cœur signalé": {
+  "kcal": 2701,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 63,
+    "exos": [
+     "Squat barre 3x10-13/150s [p]",
+     "Développé couché barre 3x10-13/150s [p]",
+     "Tractions pronation 3x10-13/150s [p]",
+     "Soulevé de terre roumain barre 3x10-13/120s [s]",
+     "Développé militaire barre debout 3x10-13/120s [s]",
+     "Rowing barre penché 3x10-13/120s [s]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 61,
+    "exos": [
+     "Presse à cuisses 3x10-13/150s [p]",
+     "Développé incliné haltères 3x10-13/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x10-13/150s [p]",
+     "Hip thrust barre 3x10-13/120s [s]",
+     "Élévations latérales haltères 3x10-13/120s [s]",
+     "Tirage vertical prise large 2x10-13/120s [s]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 61,
+    "exos": [
+     "Squat barre 3x10-13/150s [p]",
+     "Développé couché haltères 3x10-13/150s [p]",
+     "Tractions pronation 3x10-13/150s [p]",
+     "Soulevé de terre roumain haltères 3x10-13/120s [s]",
+     "Développé épaules haltères assis 3x10-13/120s [s]",
+     "Rowing barre penché 2x10-13/120s [s]"
+    ]
+   }
+  ]
+ },
+ "Q moins de 18 ans": {
+  "kcal": 2473,
+  "prot": 108,
+  "jours": [
+   {
+    "nom": "Corps entier A",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Tirage horizontal poulie prise serrée 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier B",
+    "min": 49,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé incliné haltères 3x8-12/120s [p]",
+     "Tirage horizontal poulie prise serrée 2x8-12/120s [p]",
+     "Hip thrust machine 2x10-15/90s [s]",
+     "Élévations latérales haltères 2x10-15/90s [s]",
+     "Tirage vertical prise large 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   },
+   {
+    "nom": "Corps entier C",
+    "min": 44,
+    "exos": [
+     "Presse à cuisses 3x8-12/120s [p]",
+     "Développé couché haltères 3x8-12/120s [p]",
+     "Tirage vertical prise large 2x8-12/120s [p]",
+     "Soulevé de terre roumain haltères 2x10-15/90s [s]",
+     "Développé épaules haltères assis 2x10-15/90s [s]",
+     "Crunch poulie haute à genoux 2x12-15/60s [a]"
+    ]
+   }
+  ]
+ },
+ "R durée libre": {
+  "kcal": 2835,
+  "prot": 140,
+  "jours": [
+   {
+    "nom": "Haut du corps A",
+    "min": 70,
+    "exos": [
+     "Développé couché barre 3x6-8/150s [p]",
+     "Tractions pronation 3x6-8/150s [p]",
+     "Développé militaire barre debout 3x8-12/105s [s]",
+     "Rowing barre penché 3x8-12/105s [s]",
+     "Élévations latérales haltères 2x10-15/75s [a]",
+     "Curl barre EZ 2x10-15/75s [a]",
+     "Extension poulie haute corde 2x10-15/75s [a]",
+     "Face pull poulie corde 2x10-15/75s [a]",
+     "Écartés poulie vis-à-vis haut vers bas 2x10-15/75s [a]",
+     "Curl marteau corde poulie basse 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps A",
+    "min": 56,
+    "exos": [
+     "Squat barre 3x6-8/150s [p]",
+     "Soulevé de terre roumain barre 3x8-12/105s [s]",
+     "Fentes marchées haltères 3x8-12/105s [s]",
+     "Leg curl allongé 2x10-15/75s [a]",
+     "Mollets debout machine 2x10-15/75s [a]",
+     "Crunch poulie haute à genoux 2x10-15/75s [a]",
+     "Kickback poulie fessier 2x10-15/75s [a]",
+     "Leg extension unilatéral 2x10-15/75s [a]",
+     "Hip thrust machine 2x8-12/105s [s]"
+    ]
+   },
+   {
+    "nom": "Haut du corps B",
+    "min": 63,
+    "exos": [
+     "Développé incliné haltères 3x6-8/150s [p]",
+     "Tirage horizontal poulie prise serrée 3x6-8/150s [p]",
+     "Développé épaules haltères assis 2x8-12/105s [s]",
+     "Tirage vertical prise large 3x8-12/105s [s]",
+     "Oiseau machine (reverse pec deck) 2x10-15/75s [a]",
+     "Curl marteau 2x10-15/75s [a]",
+     "Dips machine 2x10-15/75s [a]",
+     "Élévations latérales poulie basse un bras 2x10-15/75s [a]",
+     "Pec deck 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]"
+    ]
+   },
+   {
+    "nom": "Bas du corps B",
+    "min": 44,
+    "exos": [
+     "Soulevé de terre roumain haltères 3x6-8/150s [p]",
+     "Presse à cuisses 3x8-12/105s [s]",
+     "Hip thrust barre 2x8-12/105s [s]",
+     "Leg extension 2x10-15/75s [a]",
+     "Mollets assis machine 2x10-15/75s [a]",
+     "Gainage planche 2x30-45/45s [a]",
+     "Leg curl assis 2x10-15/75s [a]"
+    ]
+   }
+  ]
+ }
+}

@@ -49,11 +49,12 @@ var Corps = {
     db.sessions.forEach(function (s) {
       (s.exos || []).forEach(function (e) {
         var g = st[e.groupe]; if (!g) return;
-        var n = (e.sets || []).filter(function (x) { return x.done !== false; }).length; if (!n) return;
-        if (s.date >= from && s.date <= t) g.sets += n;
+        var n = (e.sets || []).filter(function (x) { return x.done !== false; }).reduce(function (a, x) { return a + Rules.poidsSerie(x); }, 0); if (!n && !(e.sets || []).some(function (x) { return x.done !== false; })) return;
+        if (s.date >= from && s.date <= t) { g.sets += n; var cf = Rules.coefs(e.nom, e.groupe); Object.keys(cf).forEach(function (m) { if (st[m]) st[m].sets += n * cf[m]; }); }
         if (!g.last || s.date > g.last) g.last = s.date;
       });
     });
+    GROUPES.forEach(function (g) { st[g].sets = Math.round(st[g].sets * 10) / 10; });
     exoRecords().forEach(function (r) { var g = st[r.groupe], lv = Corps.level(r); if (g && lv && lv.idx > g.level) { g.level = lv.idx; g.ratio = lv.ratio; } });
     return st;
   },
@@ -137,21 +138,21 @@ var Corps = {
     var rirs = []; db.sessions.forEach(function (s) { if (s.date >= addDays(t, -29)) (s.exos || []).forEach(function (e) { (e.sets || []).forEach(function (x) { if (x.done !== false && isNum(x.rir)) rirs.push(x.rir); }); }); });
     var st = Corps.groupStats();
     var rows = GROUPES.map(function (g) {
-      var n = st[g].sets, txt = n === 0 ? 'Aucune série' : n < 10 ? 'Sous le repère' : n <= 20 ? 'Dans le repère' : 'Au-dessus du repère';
-      return '<div class="list-i"><span class="grow">' + g + '</span><small>' + txt + '</small><b>' + n + '</b></div>';
+      var n = st[g].sets, rg = Rules.range(db.profile.niveau, g), txt = n === 0 ? 'Aucune série' : n < rg[0] ? 'Sous le repère (' + rg[0] + ' à ' + rg[1] + ')' : n <= rg[1] + RULES.margeHaut ? 'Dans le repère (' + rg[0] + ' à ' + rg[1] + ')' : 'Au-dessus du repère (' + rg[0] + ' à ' + rg[1] + ')';
+      return '<div class="list-i"><span class="grow">' + g + '</span><small>' + txt + '</small><b>' + String(n).replace('.', ',') + '</b></div>';
     }).join('');
     return '<div class="grid g-2">' + card('Volume par semaine', Charts.bar({ h: 200, name: 'Volume', color: 'var(--accent)', items: items, valFmt: function (v) { return fmtN(v, 0) + ' ' + wUnit(); }, empty: 'Aucune séance enregistrée.' })) + card('Séries par semaine', Charts.bar({ h: 200, name: 'Séries', color: 'var(--blue)', items: setItems, valFmt: function (v) { return fmtN(v, 0) + ' séries'; }, empty: 'Aucune séance enregistrée.' })) + '</div><div style="height:14px"></div>' +
       card('Effort ressenti (RIR)', rirs.length ? '<div class="grid g-tiles">' + tile('RIR moyen', fmtN(avg(rirs), 1), 'Sur ' + rirs.length + ' série(s), 30 derniers jours') + tile('Séries proches de l’échec', rirs.filter(function (x) { return x <= 1; }).length, 'RIR 0 ou 1') + '</div><div class="note">RIR = répétitions qu’il te restait en réserve. Pour progresser, la plupart des séries se travaillent entre 1 et 3 RIR.</div>' : '<p class="muted">Aucun RIR saisi. Pendant une séance, renseigne la colonne RIR pour suivre ton effort.</p>') +
-      card('Séries par muscle · 7 jours', rows + '<div class="note">Repère courant : environ 10 à 20 séries par muscle et par semaine pour progresser. C’est une indication générale, à ajuster selon ton niveau et ta récupération.</div>');
+      card('Séries par muscle · 7 jours', rows + '<div class="note">Séries effectives : séries directes + séries indirectes pondérées (par exemple 0,5 série de triceps par série de développé). Les repères dépendent de ton niveau et du muscle ; ce sont des indications générales, pas des quotas, à ajuster selon ta récupération. Une série dégressive compte pour 1 en tout.</div>');
   },
   progression: function (e, last) {
     if (!last || !last.sets || !last.sets.length || !e.sets || !e.sets.length) return '';
-    var ws0 = e.sets.filter(function (x) { return !x.w; })[0]; if (!ws0) return ''; var target = ws0.reps; if (!target) return '';
-    var all = last.sets.every(function (s) { return s.reps >= target; }), top = last.top;
-    var rirOk = last.sets.every(function (s) { return !isNum(s.rir) || s.rir >= 1; });
-    if (!top) return '';
-    if (all && rirOk) return 'Progression linéaire : toutes tes séries étaient à ' + target + ' reps ou plus, essaie ' + fmtW(top + (top >= 20 ? 2.5 : 1), 1) + '.';
-    return 'Garde ' + fmtW(top, 1) + ' jusqu’à réussir ' + target + ' reps sur toutes les séries.';
+    var ws0 = e.sets.filter(function (x) { return !x.w; })[0]; if (!ws0 || !ws0.reps) return '';
+    var range = Rules.repRange(ws0.reps, e.repsMax), ce = typeof Catalogue !== 'undefined' ? Catalogue.find(e.nom) : null;
+    var eq = ce ? ce.eq : 'H', bas = !!ce && /Quadriceps|Ischio|Fessiers|Mollets/.test(ce.groupe);
+    var hist = exoHistory(exoKey(e)).slice(-3);
+    var r = Rules.nextLoad({ history: hist, range: range, eq: eq, bas: bas, unit: wUnit() });
+    return r ? r.texte : '';
   }
 };
 App.views.corps = {

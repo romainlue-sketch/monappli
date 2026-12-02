@@ -21,7 +21,7 @@ var EXO_STRESS = [
 var ONB_EASY = { 'Squat barre': 'Presse à cuisses', 'Rowing barre': 'Tirage horizontal poulie', 'Développé militaire barre': 'Développé épaules haltères', 'Soulevé de terre roumain': 'Leg curl allongé', 'Tractions': 'Tirage vertical', 'Dips': 'Extension poulie haute', 'Développé couché barre': 'Développé couché haltères', 'Relevé de jambes suspendu': 'Crunch poulie haute' };
 var Sante = {
   norm: function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); },
-  tags: function (nom) { var k = Sante.norm(nom); for (var i = 0; i < EXO_STRESS.length; i++) if (EXO_STRESS[i][0].test(k)) return EXO_STRESS[i][1]; return []; },
+  tags: function (nom) { var k = Sante.norm(nom), out = [], i, z = typeof Rules !== 'undefined' ? Rules.zones(nom) : []; for (i = 0; i < EXO_STRESS.length; i++) if (EXO_STRESS[i][0].test(k)) { out = EXO_STRESS[i][1].slice(); break; } z.forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); }); return out; },
   fromText: function (txt) { var k = Sante.norm(txt), out = []; Object.keys(LIM_MOTS).forEach(function (t) { if (LIM_MOTS[t].test(k)) out.push(t); }); return out; },
   active: function (d) { var a = (d.limites || []).slice(); Sante.fromText(d.limiteTxt || '').forEach(function (t) { if (a.indexOf(t) < 0) a.push(t); }); return a; },
   isExcl: function (nom, d) { var k = Sante.norm(nom); return (d.exclus || []).some(function (x) { return Sante.norm(x) === k; }); },
