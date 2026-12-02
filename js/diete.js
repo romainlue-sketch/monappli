@@ -151,6 +151,7 @@ var Diet = {
   html: function () {
     var d = Diet.prefs(), T = Diet.targets(), h = '';
     if (!T) return card('Diète', emptyState('Renseigne d’abord tes besoins (calories et protéines) dans le calculateur ou dans l’assistant de démarrage : la diète est calculée à partir de ces objectifs.') + '<div style="text-align:center;margin-top:10px"><a class="btn primary" href="#/calc">Ouvrir le calculateur</a></div>');
+    h += Plus.adaptiveCard() + '<div style="height:12px"></div>';
     h += card('Mes préférences',
       '<b style="display:block;margin:0 0 6px;font-size:.85rem">Régime</b><div class="chips" style="margin-bottom:12px">' + DIET_TYPES.map(function (t) { return '<button type="button" class="chip ' + (d.type === t[0] ? 'on' : '') + '" data-act="diet.type" data-v="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' +
       '<b style="display:block;margin:0 0 6px;font-size:.85rem">Allergies, intolérances ou aliments exclus par principe</b><div class="chips" style="margin-bottom:12px">' + DIET_ALL.map(function (a) { return '<button type="button" class="chip ' + (d.allerg.indexOf(a[0]) >= 0 ? 'on' : '') + '" data-act="diet.all" data-v="' + a[0] + '">' + esc(a[1]) + '</button>'; }).join('') + '</div>' +

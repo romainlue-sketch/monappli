@@ -30,7 +30,7 @@ var Settings = {
     return Photos.all().then(function (list) { data.photos = list; return data; }, function () { return data; });
   },
   exportJSON: function (withPhotos) {
-    Settings.payload(withPhotos).then(function (d) { download('fitness-tracker-sauvegarde-' + today() + '.json', 'application/json', JSON.stringify(d)); toast('Sauvegarde téléchargée', 'ok'); });
+    Settings.payload(withPhotos).then(function (d) { db.profile.lastExport = today(); save(); download('fitness-tracker-sauvegarde-' + today() + '.json', 'application/json', JSON.stringify(d)); toast('Sauvegarde téléchargée', 'ok'); });
   },
   importFile: function (file) {
     var rd = new FileReader();
@@ -76,8 +76,8 @@ App.views.reglages = {
     var data = card('Sauvegarde et restauration', '<p class="muted">Tes données sont stockées uniquement sur cet appareil. Si tu changes de téléphone ou si le navigateur est réinitialisé, elles seraient perdues : exporte une sauvegarde régulièrement.</p><label class="chk"><input type="checkbox" id="bk-photos"><span>Inclure les photos de progression (fichier plus lourd)</span></label><div class="row">' + btn('Exporter une sauvegarde', 'set.export', { cls: 'primary', icon: 'download' }) + '<label class="btn" style="margin:0;cursor:pointer;color:var(--text)">' + icon('upload', 16) + '<span>Restaurer une sauvegarde</span><input type="file" accept="application/json,.json" data-chg="set.import" hidden></label>' + btn('Tout effacer', 'set.reset', { cls: 'danger', icon: 'trash' }) + '</div><p class="muted mt mb0" id="storage-info"></p><p class="muted mb0" id="persist-info"></p>');
     var hist = card('Historique et présentation', '<p class="muted">Importe tes séances depuis Hevy ou Strong (fichier CSV), ou refais les questions de départ pour générer un nouveau plan.</p><div class="row">' + btn('Importer un historique', 'imp.open', { icon: 'upload' }) + btn('Refaire la présentation', 'set.onb', { icon: 'play' }) + '</div>');
     var inst = card('Installer sur l’écran d’accueil', '<p><b>Android (Chrome)</b> : menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p><p><b>iPhone (Safari)</b> : bouton Partager puis « Sur l’écran d’accueil ».</p><p class="muted mb0">Une fois installée, l’application fonctionne aussi sans connexion (hors recherche d’aliments en ligne).</p>');
-    var health = card('Santé connectée', '<p class="muted mb0">Aucune intégration (Apple Santé, Google Fit, Health Connect) n’est connectée. Les pas et l’activité se saisissent à la main, et l’application ne prétend jamais récupérer de données automatiquement.</p>');
-    return pageHead('Paramètres') + '<div class="grid g-2">' + profil + nutri + '</div><div style="height:14px"></div>' + logoCard + u + hist + prog + data + inst + health;
+    var health = card('Santé connectée', '<p class="muted mb0">La synchronisation automatique des pas (Health Connect) existe seulement dans l’application Android. Sur le site, importe tes pas depuis Santé dans l’onglet Activité, ou saisis-les à la main.</p>');
+    return pageHead('Paramètres') + '<div class="grid g-2">' + profil + nutri + '</div><div style="height:14px"></div>' + logoCard + u + hist + prog + Plus.remindCard() + data + inst + health;
   },
   mount: function () { Settings.storageInfo(); }
 };

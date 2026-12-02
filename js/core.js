@@ -68,7 +68,7 @@ function newDB() {
   return {
     v: 1, ui2: 1,
     profile: { nom: '', sexe: 'homme', age: null, taille: null, poidsDepart: null, poidsObjectif: null, dateDepart: null, seancesSemaine: 4, niveau: '', objectif: 'maintien', kcal: null, prot: null, gluc: null, lip: null, fib: null, pas: 10000, unites: { poids: 'kg', longueur: 'cm' }, accent: 'rouge', logo: 'haltere', logoImg: '', onboarded: false, objectifPhysique: '', lieu: '', dureeSeance: 60 },
-    weights: [], measures: [], measureTypes: [], programs: [], exercises: seedExercises(), sessions: [], foodItems: [], nutrition: [], savedMeals: [], activity: [], goals: [], restDays: [], currentSession: null
+    weights: [], measures: [], measureTypes: [], programs: [], exercises: seedExercises(), sessions: [], foodItems: [], nutrition: [], savedMeals: [], activity: [], goals: [], restDays: [], cardio: [], daily: {}, currentSession: null
   };
 }
 function migrate(d) {
