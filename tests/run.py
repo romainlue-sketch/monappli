@@ -95,7 +95,7 @@ def run():
         # --- 3. calcul du volume direct et indirect ---
         v = pg.evaluate("() => ({ a: Rules.weeklyVolume([{ nom: 'Développé couché barre', groupe: 'Pectoraux', series: 4 }]), b: Rules.weeklyVolume([{ nom: 'Développé couché barre', groupe: 'Pectoraux', sets: [{}, {}, { t: 'f' }, { t: 'd' }, { t: 'd' }] }]), c: Rules.weeklyVolume([{ nom: 'Tractions pronation', groupe: 'Dos', series: 3 }]), d: Rules.weeklyVolume([{ nom: 'Squat barre', groupe: 'Quadriceps', series: 4 }, { nom: 'Soulevé de terre roumain barre', groupe: 'Ischio-jambiers', series: 3 }]) })")
         check('volume : 4 séries de développé couché = 4 pectoraux, 2 triceps, 1,2 épaules', v['a'] == {'Pectoraux': 4, 'Triceps': 2, 'Épaules': 1.2}, v['a'])
-        check('volume : série en échec compte 1, séries dégressives comptent 0 (4 séries comptées sur 5)', v['b'].get('Pectoraux') == 3, v['b'])
+        check('volume : série en échec compte 1, séries dégressives comptent 0 (3 séries comptées sur 5)', v['b'].get('Pectoraux') == 3, v['b'])
         check('volume : 3 séries de tractions = 3 dos, 1,5 biceps', v['c'] == {'Dos': 3, 'Biceps': 1.5}, v['c'])
         check('volume : squat et roumain donnent des fessiers indirects (4×0,3 + 3×0,5 = 2,7)', abs(v['d'].get('Fessiers', 0) - 2.7) < 0.01, v['d'])
 
@@ -165,6 +165,11 @@ def run():
         check('perte de gras : mêmes exercices et même volume que la prise de muscle (pas de volume ajouté pour « brûler plus »)', strip(Pp) == strip(Fm))
         cc['objectif'] = 'force'; Pf = pg.evaluate(EXTRA_PLAN_JS, cc)
         check('force et prise de muscle : les exercices principaux et les répétitions diffèrent', strip(Pf) != strip(Fm))
+
+        html_plan = pg.evaluate("() => { var d = Object.assign({}, Onb.state.d, { duree: 90, seances: 3, niveau: 'inter', objectif: 'masse', lieu: 'salle' }); Onb.state.d = d; Onb.state.plan = null; return Onb.planHtml(); }")
+        import re as _re
+        mins_shown = _re.findall(r'≈ (\d+) min', html_plan)
+        check('affichage : durée demandée présentée comme maximale, minutes estimées affichées pour chaque séance', 'durée maximale demandée : 90 min' in html_plan and len(mins_shown) == 3 and all(int(m) <= 100 for m in mins_shown), (mins_shown, html_plan[:200]))
 
         # --- 5. nutrition ---
         n = pg.evaluate("""() => {
