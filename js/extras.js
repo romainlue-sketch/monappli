@@ -124,3 +124,28 @@ App.act['act.importgo'] = function () {
 App.act['act.shortcut'] = function () {
   openModal('<div class="dlg-b"><p style="margin-top:0">Une appli web ne peut pas lire Santé (iPhone) ni Samsung Health directement : Apple et Samsung ne l’autorisent que pour les applis installées depuis leur store. Voici la voie semi-automatique.</p><h3 style="font-size:.95rem;margin:10px 0 4px">iPhone (appli Raccourcis)</h3><ol style="padding-left:18px;margin:0"><li>Nouveau raccourci, action « Rechercher des échantillons Santé » : type Pas, période Aujourd’hui.</li><li>Action « Calculer les statistiques » : Somme.</li><li>Action « Copier dans le presse-papiers ».</li><li>Ajoute-le à l’écran d’accueil ou crée une automatisation à 22 h.</li><li>Dans l’appli : Importer depuis Santé, colle le nombre, Importer.</li></ol><h3 style="font-size:.95rem;margin:10px 0 4px">Samsung</h3><p style="margin:0">Samsung Health affiche tes pas par jour : note-les et colle-les au format date;pas, ou exporte tes données depuis Samsung Health (Paramètres) et mets les jours dans un fichier .csv au même format. Je n’ai pas pu vérifier le format exact de l’export Samsung, donc je ne l’importe pas directement.</p><p class="muted" style="font-size:12.5px;margin-bottom:0">Une vraie synchronisation automatique demande une application native (Apple HealthKit, Android Health Connect), ce qui est un autre projet.</p></div>', { title: 'Raccourci iPhone et Samsung' });
 };
+
+/* ----- Application Android (Capacitor) : synchronisation des pas via Health Connect ----- */
+var HC = {
+  native: function () { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } },
+  plugin: function () { try { return (Capacitor.Plugins && Capacitor.Plugins.Health) || Capacitor.registerPlugin('Health'); } catch (e) { return null; } },
+  ymd: function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+  sync: function (silent) {
+    var H = HC.plugin(); if (!H) { if (!silent) toast('Plugin Santé introuvable dans cette application', 'err'); return Promise.resolve(); }
+    var start = new Date(); start.setDate(start.getDate() - 13); start.setHours(0, 0, 0, 0);
+    return Promise.resolve(H.requestAuthorization({ read: ['steps'] })).then(function () {
+      return H.queryAggregated({ dataType: 'steps', startDate: start.toISOString(), endDate: new Date().toISOString(), bucket: 'day', aggregation: 'sum' });
+    }).then(function (r) {
+      var rows = (r && (r.samples || r.aggregatedData) || []).map(function (x) { return [HC.ymd(new Date(x.startDate)), Math.round(Number(x.value))]; }).filter(function (x) { return isFinite(x[1]) && x[1] > 0 && x[0] <= today(); });
+      if (!rows.length) { if (!silent) toast('Aucun pas trouvé dans Health Connect. Vérifie que Samsung Health y partage tes pas.', 'err'); return; }
+      var a = StepsImport.apply(rows); db.profile.hcOk = true; db.profile.hcLast = Date.now(); save(); render();
+      if (!silent) toast(a.n + ' jour(s) synchronisé(s) depuis Health Connect', 'ok');
+    }).catch(function (e) { if (!silent) toast('Synchronisation impossible : ' + (e && e.message ? e.message : 'accès refusé'), 'err'); });
+  }
+};
+App.act['act.sync'] = function () { HC.sync(false); };
+if (HC.native()) {
+  var hcAuto = function () { if (db && db.profile && db.profile.hcOk && Date.now() - (db.profile.hcLast || 0) > 30 * 60000) HC.sync(true); };
+  setTimeout(hcAuto, 2500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') hcAuto(); });
+}

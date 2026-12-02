@@ -1,0 +1,14 @@
+{
+  "name": "muscu-lgrs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muscu Lgrs : emballage Android (Capacitor) de l'appli web, avec lecture des pas via Health Connect",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capgo/capacitor-health": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
