@@ -101,17 +101,19 @@ var Onb = {
     var h = (num(d.taille) || 175) / 100, w = num(d.poids) || 75, age = num(d.age) || 30, imc = w / (h * h), n = [];
     var P = { imc: imc, age: age, ado: age < 18, s50: age >= 50, s60: age >= 60, lourd: imc >= 30 || d.morpho === 'enveloppee', mince: imc < 18.5 || d.morpho === 'maigre', notes: n, adj: null, protKg: 2 };
     var refW = Math.min(w, 27 * h * h), obj = d.objectif;
-    P.protKg = (age >= 50 ? 2.2 : 2) * refW / w;
-    if (P.ado) n.push('Moins de 18 ans : charges modérées, 8 à 12 répétitions, pas de séries lourdes à 5 répétitions.');
-    if (P.s50) n.push((P.s60 ? '60 ans et plus' : '50 ans et plus') + ' : au moins ' + (P.s60 ? '10' : '8') + ' répétitions, repos allongés, échauffement soigné, protéines relevées à 2,2 g/kg.');
-    else if (age >= 40) n.push('40 ans et plus : repos allongés de 15 secondes entre les séries.');
-    if (P.lourd) n.push('IMC ' + imc.toFixed(1).replace('.', ',') + ' : au moins 10 répétitions, exercices à fort impact (sauts, burpees) écartés, protéines calculées sur un poids de référence de ' + Math.round(refW) + ' kg.');
+    var pk = (obj === 'perte' || obj === 'recomp') ? 2 : 1.8; if (age >= 50) pk = Math.max(pk, 2); P.protKg = pk * refW / w;
+    if (P.ado) n.push('Moins de 18 ans : séries limitées à 3, au moins 8 répétitions, pas de séries maximales. La musculation encadrée est sûre à cet âge.');
+    if (P.s50) n.push((P.s60 ? '60 ans et plus' : '50 ans et plus') + ' : charges moyennes à lourdes, progression graduelle (les études montrent de meilleurs gains avec une intensité modérée à élevée), échauffement soigné, protéines à 2 g/kg car la réponse musculaire baisse avec l’âge.');
+    if (P.lourd) n.push('IMC ' + imc.toFixed(1).replace('.', ',') + ' : exercices à fort impact (sauts, burpees) écartés pour ménager les articulations, protéines calculées sur un poids de référence de ' + Math.round(refW) + ' kg.');
     if (P.mince) n.push('IMC ' + imc.toFixed(1).replace('.', ',') + ' : priorité aux mouvements polyarticulaires en 4 séries, repos longs, peu d’isolation.');
     var base = Calc.ADJ[{ masse: 'masse', perte: 'perte', recomp: 'recomp' }[obj] || 'maintien'];
     if (obj === 'perte') { base = P.lourd ? -20 : (imc < 22 || d.morpho === 'musclee') ? -10 : -15; if (age >= 50) base = Math.max(base, -12); n.push('Déficit calorique de ' + Math.abs(base) + ' % (' + (P.lourd ? 'poids élevé : déficit plus marqué toléré' : base === -10 ? 'peu de gras à perdre : déficit doux pour garder le muscle' : 'standard') + ').'); }
     else if (obj === 'masse') { base = (P.mince || imc < 20) ? 15 : (P.lourd || imc >= 28) ? 5 : age >= 40 ? 8 : 10; n.push('Surplus calorique de ' + base + ' % (' + (base === 15 ? 'maigre : surplus plus fort' : base === 5 ? 'déjà du gras : surplus réduit pour limiter la prise de graisse' : base === 8 ? 'au-delà de 40 ans' : 'standard') + ').'); }
     else if (obj === 'recomp' && P.mince) { base = 0; n.push('Recomposition avec un IMC bas : calories d’entretien, sans déficit.'); }
     P.adj = base;
+    n.push('Protéines : ' + (Math.round(P.protKg * w / 5) * 5) + ' g par jour. Les méta-analyses situent le plateau vers 1,6 g/kg, la marge couvre le déficit calorique et l’âge.');
+    n.push('Intensité : arrête chaque série à 1 à 3 répétitions de l’échec. C’est le levier principal avec le volume.');
+    n.push('Progression : quand tu atteins le haut de la fourchette de répétitions sur toutes les séries, augmente la charge de 2 à 5 %.');
     if (d.cible != null && isNum(d.cible)) {
       var ic = d.cible / (h * h);
       if (obj === 'masse' && d.cible < w - 1) n.push('Attention : ton poids cible est inférieur à ton poids actuel alors que ton objectif est de prendre du muscle.');
@@ -126,7 +128,7 @@ var Onb = {
     var obj = d.objectif, niv = d.niveau || 'inter', act = Sante.active(d), coeur = act.indexOf('coeur') >= 0;
     if (niv === 'debutant') budget = Math.max(4, budget - 1);
     var P = Onb.profil(d);
-    return kinds.map(function (k, di) {
+    var days = kinds.map(function (k, di) {
       var def = ONB_DAYS[k], used = {}, exos = [], rot = k === 'full' ? di : (di >= 3 ? 1 : 0);
       def[2].forEach(function (pair) {
         var g = pair[0], raw = (ONB_CAND[g][loc] || []).concat((ONB_MORE[g] || {})[loc] || []).concat(Catalogue.pool(g, loc, niv)), picked = 0, want = pair[1] + (long && g !== 'Abdominaux' && g !== 'Mollets' ? 1 : 0);
@@ -149,22 +151,38 @@ var Onb = {
         });
       });
       exos = exos.slice(0, budget).map(function (x, xi) {
-        var compound = xi < 2, force = obj === 'force' && !coeur && niv !== 'debutant', gain = obj === 'masse' || obj === 'recomp';
-        var series = force ? (compound ? 5 : 3) : gain ? (compound ? 4 : 3) : 3, reps = force ? (compound ? 5 : 8) : gain ? (compound ? 8 : 10) : obj === 'perte' ? 12 : 10, repos = force ? (compound ? 180 : 90) : obj === 'perte' ? 60 : (compound ? 120 : 75);
-        if (niv === 'debutant') { series = 3; reps = 12; repos = 90; }
+        var compound = xi < 2, force = obj === 'force' && !coeur && niv !== 'debutant';
+        var series = force ? (compound ? 5 : 3) : (compound ? 4 : 3), reps = force ? (compound ? 5 : 8) : (compound ? 8 : 10), repos = force ? (compound ? 180 : 90) : (compound ? 120 : 75);
+        if (niv === 'debutant') { series = 3; reps = 12; repos = compound ? 120 : 75; }
         else if (niv === 'avance' && compound && !force && series < 5) series++;
         if (P.mince && niv !== 'debutant') { if (compound) { series = Math.max(series, 4); repos = Math.max(repos, 150); reps = Math.min(Math.max(reps, 6), 8); } else { series = Math.min(series, 3); } }
-        if (P.lourd) { reps = Math.max(reps, 10); series = Math.min(series, 4); }
-        if (P.s50) { reps = Math.max(reps, P.s60 ? 10 : 8); repos += 15; if (P.s60) series = Math.min(series, 3); else series = Math.min(series, 4); }
-        else if (P.age >= 40) repos += 15;
-        if (P.ado) { series = Math.min(series, 3); reps = Math.max(reps, 8); repos = Math.min(repos, 120); }
-        if (coeur) { reps = Math.max(reps, 10); repos = Math.max(repos, 90); series = Math.min(series, 3); }
+        if (P.s50) series = Math.min(series, 4);
+        if (P.ado) { series = Math.min(series, 3); reps = Math.max(reps, 8); }
+        if (coeur) { reps = Math.max(reps, 10); repos = Math.max(repos, 120); series = Math.min(series, 3); }
         if (/Gainage/.test(x.nom)) { reps = 30; }
         return { nom: x.nom, groupe: x.groupe, series: series, reps: reps, repos: repos };
       });
       var label = k === 'full' ? 'Corps entier ' + String.fromCharCode(65 + (di % 3)) : def[0];
       return { nom: label, groupe: def[1], exos: exos };
     });
+    return Onb.volume(days, d, P);
+  },
+  /* Volume hebdomadaire par muscle : 10 à 20 séries proches de l'échec = zone la mieux étayée (méta-analyses de Schoenfeld) */
+  volume: function (days, d, P) {
+    var niv = d.niveau || 'inter', big = { 'Pectoraux': 1, 'Dos': 1, 'Quadriceps': 1, 'Épaules': 1 }, mid = { 'Biceps': 1, 'Triceps': 1, 'Ischio-jambiers': 1, 'Fessiers': 1 };
+    var lo = function (g) { var b = big[g] ? 10 : mid[g] ? 8 : 6; return niv === 'debutant' ? b - 2 : niv === 'avance' ? b + 2 : b; };
+    var hi = function (g) { return big[g] || mid[g] ? 20 : 14; };
+    var cap = P.ado ? 3 : P.s50 ? 4 : 5, groups = {}, vol = {};
+    days.forEach(function (day) { day.exos.forEach(function (x) { (groups[x.groupe] = groups[x.groupe] || []).push(x); }); });
+    Object.keys(groups).forEach(function (g) {
+      var L = groups[g], tot = function () { return L.reduce(function (a, x) { return a + x.series; }, 0); }, guard = 60, i = 0;
+      while (tot() < lo(g) && guard--) { var x = L[i % L.length]; if (x.series < cap) x.series++; i++; if (L.every(function (y) { return y.series >= cap; })) break; }
+      guard = 60; i = 0;
+      while (tot() > hi(g) && guard--) { var y = L[i % L.length]; if (y.series > 2) y.series--; i++; }
+      vol[g] = tot();
+    });
+    days.vol = vol;
+    return days;
   },
   groupOf: function (nom) { var k = Sante.norm(nom), res = '', ce = Catalogue.find(nom); if (ce) return ce.groupe; Object.keys(ONB_CAND).forEach(function (g) { Object.keys(ONB_CAND[g]).forEach(function (l) { (ONB_CAND[g][l].concat((ONB_MORE[g] || {})[l] || [])).forEach(function (n) { if (Sante.norm(n) === k || (ONB_EASY[n] && Sante.norm(ONB_EASY[n]) === k)) res = g; }); }); }); return res; },
   limHtml: function (d) {
@@ -183,6 +201,7 @@ var Onb = {
     var tot = plan.reduce(function (a, p) { return a + p.exos.length; }, 0);
     return '<p class="sub">' + name + 'voici ton programme sur ' + d.seances + ' séances par semaine, ' + (d.duree ? d.duree + ' minutes environ' : 'durée libre, séances plus complètes') + '. Jours conseillés : ' + ONB_WEEK[d.seances] + '.</p>' +
       plan.map(function (p) { return '<div class="plan-day"><b>' + esc(p.nom) + '</b> <small class="muted">· ' + p.exos.length + ' exercices</small><ul>' + p.exos.map(function (x) { return '<li>' + esc(x.nom) + ' · ' + x.series + ' × ' + x.reps + ' <button type="button" class="plan-x" data-act="onb.noex" data-n="' + esc(x.nom) + '" aria-label="Je ne peux pas faire cet exercice">Je ne peux pas</button></li>'; }).join('') + '</ul></div>'; }).join('') +
+      (plan.vol ? '<div class="plan-day"><b>Séries par muscle et par semaine</b><ul><li>' + Object.keys(plan.vol).map(function (g) { return esc(g) + ' ' + plan.vol[g]; }).join(' · ') + '</li><li>Cible visée : 10 à 20 pour les grands groupes. Elle est plafonnée par ton âge, ton niveau et la durée de séance choisie.</li></ul></div>' : '') +
       Onb.limHtml(d) +
       (function () { var N = Onb.profil(d).notes; return N.length ? '<div class="plan-day"><b>Adapté à ton profil</b><ul>' + N.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : ''; })() +
       (r ? '<div class="plan-day"><b>Tes repères nutritionnels</b><ul><li>' + Math.round(r.target) + ' kcal par jour</li><li>Protéines ' + Math.round(r.prot) + ' g · Glucides ' + Math.round(Math.max(0, r.carbs)) + ' g · Lipides ' + Math.round(r.lip) + ' g</li></ul></div>' : '') +
