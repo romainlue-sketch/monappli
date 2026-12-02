@@ -84,3 +84,43 @@ App.act['nut.barcode'] = function () { Tools.barcodeModal(); };
 App.act['nut.bcgo'] = function () { Tools.bcGo(($('#bc-in') || {}).value); };
 App.act['nut.bccam'] = function () { Tools.scan(); };
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && db && db.currentSession && /training\/seance/.test(location.hash)) Tools.wake(true); });
+
+/* ----- Import des pas depuis Santé (iPhone), Samsung Health ou tout fichier « date;pas » ----- */
+var StepsImport = {
+  parse: function (txt) {
+    var out = [], bad = 0;
+    String(txt || '').split(/\r?\n/).forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return;
+      var m = ln.match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*[;,\t ]\s*([\d\s.,]+)$/), d, n;
+      if (!m) { if (/^\d[\d\s.,]*$/.test(ln)) { d = today(); n = ln; } else { bad++; return; } }
+      else { d = m[1]; n = m[2]; if (/\//.test(d)) { var q = d.split('/'); d = q[2] + '-' + ('0' + q[1]).slice(-2) + '-' + ('0' + q[0]).slice(-2); } }
+      n = Math.round(Number(String(n).replace(/\s/g, '').replace(',', '.')));
+      if (!validDate(d) || d > today() || !isFinite(n) || n < 0 || n > 150000) { bad++; return; }
+      out.push([d, n]);
+    });
+    return { rows: out, bad: bad };
+  },
+  apply: function (rows) {
+    var n = 0, kept = 0;
+    rows.forEach(function (r) {
+      var ex = activityOn(r[0]), pas = r[1];
+      if (ex && ex.source === 'manuel' && ex.pas > pas) { kept++; return; }
+      var rec = { date: r[0], pas: pas, km: round(estDistance(pas), 2), estKm: true, kcal: Math.round(estKcalActive(pas)), estKcal: true, min: ex ? ex.min : null, source: 'sante' };
+      if (ex) Object.assign(ex, rec); else db.activity.push(Object.assign({ id: uid() }, rec)); n++;
+    });
+    save(); return { n: n, kept: kept };
+  }
+};
+App.act['act.import'] = function () {
+  openModal('<div class="dlg-b"><p class="muted" style="margin-top:0">Une ligne par jour : <b>2026-12-02;8234</b> (ou 02/12/2026;8234). Un nombre seul = les pas d’aujourd’hui. Importe un fichier .csv ou .txt, ou colle le texte.</p><div class="fld"><label>Fichier (facultatif)</label><input type="file" id="st-file" accept=".csv,.txt,text/csv,text/plain"></div><div class="fld"><label>Pas à importer</label><textarea id="st-txt" rows="6" placeholder="2026-12-01;9120&#10;2026-12-02;8234" style="width:100%"></textarea></div><div class="row">' + btn('Importer', 'act.importgo', { cls: 'primary sm' }) + btn('Raccourci iPhone', 'act.shortcut', { cls: 'sm' }) + '</div><p class="muted" style="font-size:12.5px">Si un jour contient déjà une saisie manuelle plus élevée, elle est conservée. Distance et calories sont estimées à partir des pas.</p></div>', { title: 'Importer mes pas', noFocus: true });
+  var f = $('#st-file'); if (f) f.onchange = function () { var fl = f.files[0]; if (!fl) return; if (fl.size > 2e6) { toast('Fichier trop gros (2 Mo maximum)', 'err'); return; } var r = new FileReader(); r.onload = function () { $('#st-txt').value = String(r.result).slice(0, 200000); }; r.readAsText(fl); };
+};
+App.act['act.importgo'] = function () {
+  var r = StepsImport.parse(($('#st-txt') || {}).value);
+  if (!r.rows.length) { toast(r.bad ? 'Aucune ligne valide (format : 2026-12-02;8234)' : 'Rien à importer', 'err'); return; }
+  var a = StepsImport.apply(r.rows); closeModal(); render();
+  toast(a.n + ' jour(s) importé(s)' + (a.kept ? ', ' + a.kept + ' saisie(s) manuelle(s) conservée(s)' : '') + (r.bad ? ', ' + r.bad + ' ligne(s) ignorée(s)' : ''), 'ok');
+};
+App.act['act.shortcut'] = function () {
+  openModal('<div class="dlg-b"><p style="margin-top:0">Une appli web ne peut pas lire Santé (iPhone) ni Samsung Health directement : Apple et Samsung ne l’autorisent que pour les applis installées depuis leur store. Voici la voie semi-automatique.</p><h3 style="font-size:.95rem;margin:10px 0 4px">iPhone (appli Raccourcis)</h3><ol style="padding-left:18px;margin:0"><li>Nouveau raccourci, action « Rechercher des échantillons Santé » : type Pas, période Aujourd’hui.</li><li>Action « Calculer les statistiques » : Somme.</li><li>Action « Copier dans le presse-papiers ».</li><li>Ajoute-le à l’écran d’accueil ou crée une automatisation à 22 h.</li><li>Dans l’appli : Importer depuis Santé, colle le nombre, Importer.</li></ol><h3 style="font-size:.95rem;margin:10px 0 4px">Samsung</h3><p style="margin:0">Samsung Health affiche tes pas par jour : note-les et colle-les au format date;pas, ou exporte tes données depuis Samsung Health (Paramètres) et mets les jours dans un fichier .csv au même format. Je n’ai pas pu vérifier le format exact de l’export Samsung, donc je ne l’importe pas directement.</p><p class="muted" style="font-size:12.5px;margin-bottom:0">Une vraie synchronisation automatique demande une application native (Apple HealthKit, Android Health Connect), ce qui est un autre projet.</p></div>', { title: 'Raccourci iPhone et Samsung' });
+};
