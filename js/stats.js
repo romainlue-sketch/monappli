@@ -56,8 +56,8 @@ function stepStreak() {
 
 /* --- entraînement --- */
 function sessionsIn(from, to) { return db.sessions.filter(function (s) { return s.date >= from && s.date <= to; }); }
-function sessionVolume(s) { return sum((s.exos || []).map(function (e) { return sum((e.sets || []).filter(function (x) { return x.done !== false; }).map(function (x) { return (x.reps || 0) * (x.kg || 0); })); })); }
-function sessionSets(s) { return sum((s.exos || []).map(function (e) { return (e.sets || []).filter(function (x) { return x.done !== false; }).length; })); }
+function sessionVolume(s) { return sum((s.exos || []).map(function (e) { return sum((e.sets || []).filter(function (x) { return x.done !== false && !x.w; }).map(function (x) { return (x.reps || 0) * (x.kg || 0); })); })); }
+function sessionSets(s) { return sum((s.exos || []).map(function (e) { return (e.sets || []).filter(function (x) { return x.done !== false && !x.w; }).length; })); }
 function exoKey(e) { return e.exoId && db.exercises.some(function (x) { return x.id === e.exoId; }) ? e.exoId : 'n:' + String(e.nom || '').toLowerCase(); }
 function exoHistory(key) {
   var out = [];

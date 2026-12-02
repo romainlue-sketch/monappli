@@ -146,7 +146,7 @@ var Corps = {
   },
   progression: function (e, last) {
     if (!last || !last.sets || !last.sets.length || !e.sets || !e.sets.length) return '';
-    var target = e.sets[0].reps; if (!target) return '';
+    var ws0 = e.sets.filter(function (x) { return !x.w; })[0]; if (!ws0) return ''; var target = ws0.reps; if (!target) return '';
     var all = last.sets.every(function (s) { return s.reps >= target; }), top = last.top;
     var rirOk = last.sets.every(function (s) { return !isNum(s.rir) || s.rir >= 1; });
     if (!top) return '';

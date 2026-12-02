@@ -46,7 +46,7 @@ var Nutrition = {
   addFood: function (meal) { App.state.addCtx = { meal: meal, date: Nutrition.date(), q: '' }; Nutrition.pickModal(); },
   pickModal: function () {
     var cx = App.state.addCtx;
-    openModal('<div class="dlg-b"><div class="fld"><input type="search" id="nut-q" placeholder="Nom de l’aliment" data-inp="nut.search" value="' + esc(cx.q || '') + '" autocomplete="off"></div><div class="row" style="margin-bottom:10px">' + btn('Chercher en ligne', 'nut.online', { icon: 'search', cls: 'sm primary' }) + btn('Saisie manuelle', 'nut.manual', { icon: 'edit', cls: 'sm' }) + btn('Repas enregistré', 'nut.savedpick', { icon: 'heart', cls: 'sm' }) + '</div><div id="nut-online"></div><h3 style="margin:8px 0 4px;font-size:.9rem" class="muted">Mes aliments</h3><div id="nut-results">' + Nutrition.pickList() + '</div></div>', { title: lookup(MEALS, cx.meal) });
+    openModal('<div class="dlg-b"><div class="fld"><input type="search" id="nut-q" placeholder="Nom de l’aliment" data-inp="nut.search" value="' + esc(cx.q || '') + '" autocomplete="off"></div><div class="row" style="margin-bottom:10px">' + btn('Chercher en ligne', 'nut.online', { icon: 'search', cls: 'sm primary' }) + btn('Code-barres', 'nut.barcode', { icon: 'search', cls: 'sm' }) + btn('Saisie manuelle', 'nut.manual', { icon: 'edit', cls: 'sm' }) + btn('Repas enregistré', 'nut.savedpick', { icon: 'heart', cls: 'sm' }) + '</div><div id="nut-online"></div><h3 style="margin:8px 0 4px;font-size:.9rem" class="muted">Mes aliments</h3><div id="nut-results">' + Nutrition.pickList() + '</div></div>', { title: lookup(MEALS, cx.meal) });
   },
   pickList: function () {
     var q = ((App.state.addCtx || {}).q || '').toLowerCase();
