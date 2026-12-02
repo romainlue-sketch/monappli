@@ -37,7 +37,7 @@ var Onb = {
   close: function () { var e = $('#onb'); if (e) e.remove(); document.body.style.overflow = ''; Onb.state = null; },
   steps: function () {
     var d = Onb.state.d;
-    var cards = function (list, k, cols, fig) { return '<div class="' + (cols === 1 ? 'opt-list' : 'opt-grid') + (fig ? ' fig-grid' : '') + '">' + list.map(function (o) { return '<button type="button" class="opt-card ' + (fig ? 'fig-card ' : '') + (d[k] === o[0] ? 'on' : '') + '" data-act="onb.pick" data-k="' + k + '" data-v="' + o[0] + '">' + (fig ? '<span class="fig-box">' + figSvg(d.sexe, o[3]) + '</span>' : (o[3] ? '<span style="color:var(--accent)">' + icon(o[3], 26) + '</span>' : '')) + '<span><b>' + o[1] + '</b>' + (o[2] ? '<br><small class="muted">' + o[2] + '</small>' : '') + '</span></button>'; }).join('') + '</div>'; };
+    var cards = function (list, k, cols, fig) { return '<div class="' + (cols === 1 ? 'opt-list' : 'opt-grid') + (fig ? ' fig-grid' : '') + '">' + list.map(function (o) { return '<button type="button" class="opt-card ' + (fig ? 'fig-card ' : '') + (d[k] === o[0] ? 'on' : '') + '" data-act="onb.pick" data-k="' + k + '" data-v="' + o[0] + '">' + (fig ? '<span class="fig-box">' + '<img src="img/silhouettes/' + d.sexe + '-' + o[3] + '.webp" alt="' + o[1] + '" loading="lazy" draggable="false">' + '</span>' : (o[3] ? '<span style="color:var(--accent)">' + icon(o[3], 26) + '</span>' : '')) + '<span><b>' + o[1] + '</b>' + (o[2] ? '<br><small class="muted">' + o[2] + '</small>' : '') + '</span></button>'; }).join('') + '</div>'; };
     var slider = function (k, min, max, step, unit, orient) { return Onb.ruler(k, min, max, step, unit, orient, d[k] == null ? d.poids : d[k]); };
     var tw = d.poids, tc = d.cible == null ? d.poids : d.cible;
     return [
