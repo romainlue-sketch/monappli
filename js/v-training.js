@@ -185,6 +185,25 @@ var Training = {
     var g = App.state.exoG || '';
     return '<div class="row" style="margin-bottom:12px"><div style="flex:1;min-width:180px"><input type="search" placeholder="Rechercher un exercice" data-inp="exo.q" value="' + esc(App.state.exoQ || '') + '"></div>' + btn('Rétablir les exercices par défaut', 'exo.restore', { cls: 'sm', icon: 'repeat' }) + '</div><div class="chips" style="margin-bottom:12px"><button type="button" class="chip ' + (!g ? 'on' : '') + '" data-act="exo.group" data-g="">Tous</button>' + GROUPES.map(function (x) { return '<button type="button" class="chip ' + (g === x ? 'on' : '') + '" data-act="exo.group" data-g="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><div id="exo-list">' + Training.exoListHtml() + '</div>';
   },
+  libRows: function () {
+    var st = App.state, l = Catalogue.search(st.libQ, st.libG, st.libE, st.libU), n = st.libN || 40, mine = Sante.mine();
+    var head = '<p class="muted" style="margin:0 0 8px">' + l.length + ' exercice(s)' + (l.length ? '' : ' : aucun ne correspond') + '</p>';
+    var rows = l.slice(0, n).map(function (e) {
+      var has = Catalogue.inMine(e), warn = Sante.tags(e.nom).filter(function (t) { return mine.indexOf(t) >= 0; });
+      return '<div class="list-i"><div class="grow"><b>' + esc(e.nom) + '</b><small>' + esc(e.groupe) + ' · ' + esc(Catalogue.eqLabel(e.eq)) + (e.uni ? ' · unilatéral' : '') + (e.adv ? ' · avancé' : '') + (warn.length ? ' · sollicite : ' + warn.map(Sante.label).join(', ') : '') + '</small></div>' + (has ? '<span class="badge ok">Ajouté</span>' : btn('Ajouter', 'lib.add', { cls: 'sm', data: { n: e.nom, g: e.groupe } })) + '</div>';
+    }).join('');
+    var more = l.length > n ? '<div style="text-align:center;margin-top:10px">' + btn('Afficher plus (' + (l.length - n) + ')', 'lib.more', { cls: 'sm' }) + '</div>' : '';
+    var all = l.length && l.length <= 60 && l.some(function (e) { return !Catalogue.inMine(e); }) ? '<div style="margin-top:10px">' + btn('Tout ajouter (' + l.filter(function (e) { return !Catalogue.inMine(e); }).length + ')', 'lib.addall', { cls: 'sm' }) + '</div>' : '';
+    return head + card('', rows || emptyState('Aucun exercice ne correspond.')) + more + all;
+  },
+  libHtml: function () {
+    var st = App.state, eqs = Object.keys(CAT_EQ);
+    return '<p class="muted">Catalogue de ' + Catalogue.list.length + ' exercices (unilatéraux, poulie, machines, haltères, élastique, poids du corps). Ajoute à ta liste ceux que tu veux utiliser dans tes programmes. Les illustrations existent pour une partie seulement ; les autres affichent le schéma des muscles.</p>' +
+      '<div class="row" style="margin-bottom:10px"><div style="flex:1;min-width:180px"><input type="search" placeholder="Ex. marteau, unilatéral, pupitre, poulie" data-inp="lib.q" value="' + esc(st.libQ || '') + '"></div></div>' +
+      '<div class="chips" style="margin-bottom:8px"><button type="button" class="chip ' + (!st.libG ? 'on' : '') + '" data-act="lib.g" data-g="">Tous</button>' + GROUPES.map(function (x) { return '<button type="button" class="chip ' + (st.libG === x ? 'on' : '') + '" data-act="lib.g" data-g="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="chips" style="margin-bottom:12px"><button type="button" class="chip ' + (!st.libE ? 'on' : '') + '" data-act="lib.e" data-e="">Tout matériel</button>' + eqs.map(function (c) { return '<button type="button" class="chip ' + (st.libE === c ? 'on' : '') + '" data-act="lib.e" data-e="' + c + '">' + esc(CAT_EQ[c]) + '</button>'; }).join('') + '<button type="button" class="chip ' + (st.libU ? 'on' : '') + '" data-act="lib.u">Unilatéral</button></div>' +
+      '<div id="lib-list">' + Training.libRows() + '</div>';
+  },
   exerciseModal: function (id, after) {
     var e = id ? Training.exo(id) : null;
     modalForm({
@@ -210,9 +229,9 @@ App.views.training = {
   title: 'Entraînement',
   render: function (r) {
     var sub = r.sub || 'programmes', key = sub === 'prog' ? 'programmes' : sub;
-    var tabs = tabsHtml([['programmes', 'Programmes', '#/training'], ['seance', 'Séance', '#/training/seance', !!db.currentSession], ['historique', 'Historique', '#/training/historique'], ['records', 'Records', '#/training/records'], ['exercices', 'Exercices', '#/training/exercices']], key);
+    var tabs = tabsHtml([['programmes', 'Programmes', '#/training'], ['seance', 'Séance', '#/training/seance', !!db.currentSession], ['historique', 'Historique', '#/training/historique'], ['records', 'Records', '#/training/records'], ['exercices', 'Exercices', '#/training/exercices'], ['bibliotheque', 'Bibliothèque', '#/training/bibliotheque']], key);
     var head = key === 'programmes' && sub !== 'prog' ? pageHead('Entraînement', btn('Nouveau programme', 'tr.newprog', { cls: 'primary', icon: 'plus' }), Training.weekCount() + (db.profile.seancesSemaine ? ' / ' + db.profile.seancesSemaine : '') + ' séance(s) cette semaine') : key === 'exercices' ? pageHead('Entraînement', btn('Nouvel exercice', 'exo.new', { cls: 'primary', icon: 'plus' })) : pageHead('Entraînement', '', Training.weekCount() + (db.profile.seancesSemaine ? ' / ' + db.profile.seancesSemaine : '') + ' séance(s) cette semaine');
-    var body = sub === 'prog' ? Training.progHtml(r.rest[0]) : sub === 'seance' ? Training.sessionHtml() : sub === 'historique' ? Training.historyHtml() : sub === 'records' ? Training.recordsHtml() : sub === 'exercices' ? Training.exercisesHtml() : Training.listHtml();
+    var body = sub === 'prog' ? Training.progHtml(r.rest[0]) : sub === 'seance' ? Training.sessionHtml() : sub === 'historique' ? Training.historyHtml() : sub === 'records' ? Training.recordsHtml() : sub === 'exercices' ? Training.exercisesHtml() : sub === 'bibliotheque' ? Training.libHtml() : Training.listHtml();
     return head + tabs + body;
   }
 };
@@ -274,3 +293,18 @@ App.act['exo.restore'] = function () {
   save(); render(); toast(added ? added + ' exercice(s) rétabli(s)' : 'Tous les exercices par défaut sont déjà présents');
 };
 App.inp['exo.q'] = function (el) { App.state.exoQ = el.value; var l = $('#exo-list'); if (l) l.innerHTML = Training.exoListHtml(); };
+
+App.inp['lib.q'] = function (el) { App.state.libQ = el.value; App.state.libN = 40; var l = $('#lib-list'); if (l) l.innerHTML = Training.libRows(); };
+App.act['lib.g'] = function (el) { App.state.libG = el.dataset.g; App.state.libN = 40; render(); };
+App.act['lib.e'] = function (el) { App.state.libE = el.dataset.e; App.state.libN = 40; render(); };
+App.act['lib.u'] = function () { App.state.libU = !App.state.libU; App.state.libN = 40; render(); };
+App.act['lib.more'] = function () { App.state.libN = (App.state.libN || 40) + 60; var l = $('#lib-list'); if (l) l.innerHTML = Training.libRows(); };
+App.act['lib.add'] = function (el) {
+  var e = Catalogue.search(el.dataset.n, el.dataset.g).filter(function (x) { return x.nom === el.dataset.n; })[0]; if (!e || Catalogue.inMine(e)) return;
+  db.exercises.push({ id: uid(), nom: e.nom, groupe: e.groupe, img: '', note: '', custom: false }); save();
+  var l = $('#lib-list'); if (l) l.innerHTML = Training.libRows(); toast('« ' + e.nom + ' » ajouté', 'ok');
+};
+App.act['lib.addall'] = function () {
+  var st = App.state, n = 0; Catalogue.search(st.libQ, st.libG, st.libE, st.libU).forEach(function (e) { if (!Catalogue.inMine(e)) { db.exercises.push({ id: uid(), nom: e.nom, groupe: e.groupe, img: '', note: '', custom: false }); n++; } });
+  save(); render(); toast(n + ' exercice(s) ajouté(s)', 'ok');
+};

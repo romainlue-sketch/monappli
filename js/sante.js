@@ -110,5 +110,5 @@ var Sante = {
     'tricep-pushdowns': 'Debout face à la poulie haute, coudes collés. Pousse vers le bas jusqu’à bras tendus, remonte lentement.|Coudes qui bougent, buste penché.',
     'wrist-curl': 'Avant-bras posés sur les cuisses, paumes vers le haut. Monte la charge avec les poignets, redescends lentement.|Charge trop lourde.'
   },
-  tip: function (nom) { var id = typeof ExoImg !== 'undefined' ? ExoImg.id(nom) : null, t = id && Sante.tips[id]; if (!t) return null; var p = t.split('|'); return { how: p[0], err: p[1] || '' }; }
+  tip: function (nom) { var id0 = typeof ExoImg !== 'undefined' ? ExoImg.id(nom) : null; if (!(id0 && Sante.tips[id0]) && typeof Catalogue !== 'undefined') { var ct = Catalogue.tipFor(nom); if (ct) return ct; } var id = typeof ExoImg !== 'undefined' ? ExoImg.id(nom) : null, t = id && Sante.tips[id]; if (!t) return null; var p = t.split('|'); return { how: p[0], err: p[1] || '' }; }
 };

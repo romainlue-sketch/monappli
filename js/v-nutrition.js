@@ -128,7 +128,7 @@ App.views.nutrition = {
   render: function (r) {
     var sub = r.sub || 'journal';
     var right = sub === 'aliments' ? btn('Nouvel aliment', 'food.new', { cls: 'primary', icon: 'plus' }) : '';
-    return pageHead('Nutrition', right, sub === 'journal' ? fmtDate(Nutrition.date(), 'long') : '') + tabsHtml([['journal', 'Journal', '#/nutrition'], ['aliments', 'Mes aliments', '#/nutrition/aliments'], ['repas', 'Repas enregistrés', '#/nutrition/repas']], sub === 'aliments' ? 'aliments' : sub === 'repas' ? 'repas' : 'journal') + (sub === 'aliments' ? Nutrition.foodsHtml() : sub === 'repas' ? Nutrition.mealsHtml() : Nutrition.journalHtml());
+    return pageHead('Nutrition', right, sub === 'journal' ? fmtDate(Nutrition.date(), 'long') : '') + tabsHtml([['journal', 'Journal', '#/nutrition'], ['aliments', 'Mes aliments', '#/nutrition/aliments'], ['repas', 'Repas enregistrés', '#/nutrition/repas'], ['diete', 'Diète', '#/nutrition/diete']], sub === 'aliments' ? 'aliments' : sub === 'repas' ? 'repas' : sub === 'diete' ? 'diete' : 'journal') + (sub === 'diete' ? Diet.html() : sub === 'aliments' ? Nutrition.foodsHtml() : sub === 'repas' ? Nutrition.mealsHtml() : Nutrition.journalHtml());
   }
 };
 App.act['nut.prev'] = function () { App.state.nutDate = addDays(Nutrition.date(), -1); render(); };

@@ -104,13 +104,15 @@ var Onb = {
     return kinds.map(function (k, di) {
       var def = ONB_DAYS[k], used = {}, exos = [], rot = k === 'full' ? di : (di >= 3 ? 1 : 0);
       def[2].forEach(function (pair) {
-        var g = pair[0], raw = (ONB_CAND[g][loc] || []).concat((ONB_MORE[g] || {})[loc] || []), picked = 0, want = pair[1] + (long && g !== 'Abdominaux' && g !== 'Mollets' ? 1 : 0);
+        var g = pair[0], raw = (ONB_CAND[g][loc] || []).concat((ONB_MORE[g] || {})[loc] || []).concat(Catalogue.pool(g, loc, niv)), picked = 0, want = pair[1] + (long && g !== 'Abdominaux' && g !== 'Mollets' ? 1 : 0);
         var L = [];
         raw.forEach(function (n) {
           var m = niv === 'debutant' && loc === 'salle' && ONB_EASY[n] ? ONB_EASY[n] : n;
           if (Sante.okLim(m, d) && L.indexOf(m) < 0) L.push(m);
         });
         if (!L.length) return;
+        var occ = kinds.slice(0, di).filter(function (x) { return x === k; }).length;
+        if (k !== 'full' && occ && L.length > 1) { var off = (occ * pair[1]) % L.length; L = L.slice(off).concat(L.slice(0, off)); }
         var base = [], j, nom;
         for (j = 0; j < L.length && base.length < want; j++) { nom = L[(j + (base.length === 0 ? rot : 0)) % L.length]; if (used[nom] || base.indexOf(nom) >= 0) continue; base.push(nom); }
         /* Exercice impossible : remplacé sur place par la variante suivante, jusqu'à épuisement de la réserve */
@@ -134,7 +136,7 @@ var Onb = {
       return { nom: label, groupe: def[1], exos: exos };
     });
   },
-  groupOf: function (nom) { var k = Sante.norm(nom), res = ''; Object.keys(ONB_CAND).forEach(function (g) { Object.keys(ONB_CAND[g]).forEach(function (l) { (ONB_CAND[g][l].concat((ONB_MORE[g] || {})[l] || [])).forEach(function (n) { if (Sante.norm(n) === k || (ONB_EASY[n] && Sante.norm(ONB_EASY[n]) === k)) res = g; }); }); }); return res; },
+  groupOf: function (nom) { var k = Sante.norm(nom), res = '', ce = Catalogue.find(nom); if (ce) return ce.groupe; Object.keys(ONB_CAND).forEach(function (g) { Object.keys(ONB_CAND[g]).forEach(function (l) { (ONB_CAND[g][l].concat((ONB_MORE[g] || {})[l] || [])).forEach(function (n) { if (Sante.norm(n) === k || (ONB_EASY[n] && Sante.norm(ONB_EASY[n]) === k)) res = g; }); }); }); return res; },
   limHtml: function (d) {
     var act = Sante.active(d), ex = d.exclus || [], h = '';
     if (act.length) h += '<div class="plan-day"><b>Adapté à tes limites</b><ul><li>Zones ménagées : ' + act.map(Sante.label).join(', ') + '. Les exercices qui les sollicitent sont retirés.</li>' + (act.indexOf('coeur') >= 0 ? '<li>Séries limitées, au moins 10 répétitions et repos longs. Pas de charge maximale. Demande l’avis de ton médecin.</li>' : '') + '</ul></div>';
