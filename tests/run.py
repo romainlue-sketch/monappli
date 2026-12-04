@@ -80,6 +80,22 @@ def run():
         pg.wait_for_timeout(800)
         check('chargement sans erreur JavaScript', not errs, errs[:3])
 
+        # --- lecteur de codes-barres (sans BarcodeDetector) ---
+        r = pg.evaluate("""() => {
+          const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+          const PAR = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+          const comp = s => s.replace(/./g, c => c === '0' ? '1' : '0');
+          function ean13(code) { const p = PAR[+code[0]]; let m = '101';
+            for (let i = 1; i <= 6; i++) { const l = L[+code[i]]; m += p[i - 1] === 'L' ? l : comp(l).split('').reverse().join(''); }
+            m += '01010'; for (let i = 7; i <= 12; i++) m += comp(L[+code[i]]); return m + '101'; }
+          function img(code, unit, tilt) { const W = 640, H = 480, g = new Uint8Array(W * H).fill(200), m = ean13(code), x0 = (W - m.length * unit) >> 1;
+            for (let y = 150; y < 330; y++) for (let i = 0; i < m.length; i++) if (m[i] === '1') for (let k = 0; k < unit; k++) g[y * W + x0 + i * unit + k + Math.round((y - 240) * tilt)] = 40;
+            return g; }
+          const out = {};
+          ['3017620422003', '5449000000996', '8000500310427'].forEach(c => { const f = Barcode.decode(img(c, 3, 0.05), 640, 480), n = {}; f.forEach(x => n[x] = (n[x] || 0) + 1); out[c] = n[c] || 0; });
+          return out; }""")
+        check('code-barres : EAN-13 lus par le lecteur intégré (sans BarcodeDetector)', all(v >= 3 for v in r.values()), r)
+
         # --- 2. catalogue et règles ---
         r = pg.evaluate("""() => {
           var miss = [], noPat = [], cur = 0;

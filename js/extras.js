@@ -49,7 +49,7 @@ var Tools = {
     });
   },
   barcodeModal: function () {
-    var cam = 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    var cam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     openModal('<div class="dlg-b"><div class="fld"><label>Code-barres (chiffres sous les barres)</label><input id="bc-in" inputmode="numeric" placeholder="Ex. 3017620422003" autocomplete="off"></div><div class="row">' + btn('Chercher', 'nut.bcgo', { cls: 'primary sm', icon: 'search' }) + (cam ? btn('Scanner avec la caméra', 'nut.bccam', { cls: 'sm', icon: 'camera' }) : '') + '</div>' + (cam ? '' : '<p class="muted" style="font-size:12.5px">Le scan par caméra n’est pas disponible sur ce navigateur. Saisis le numéro à la main.</p>') + '<div id="bc-vid"></div><div id="bc-out" style="margin-top:8px"></div><p class="muted" style="font-size:12.5px">Base Open Food Facts, alimentée par des contributeurs : vérifie les valeurs. Produit absent ou incomplet : utilise la saisie manuelle.</p></div>', { title: 'Code-barres', noFocus: true });
   },
   bcGo: function (code) {
@@ -65,12 +65,23 @@ var Tools = {
   scan: function () {
     var box = $('#bc-vid'); if (!box) return;
     box.innerHTML = '<video id="bc-v" playsinline muted style="width:100%;border-radius:12px;margin-top:8px;background:#000"></video>';
-    var v = $('#bc-v'), det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }), stream = null, stop = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; };
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
-      stream = s; v.srcObject = s; v.play();
+    var v = $('#bc-v'), det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }) : null, stream = null, hits = {}, cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    var stop = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; };
+    var done = function (code) { stop(); Tools.bcGo(code); box.innerHTML = ''; };
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) {
+      stream = s; v.srcObject = s; v.setAttribute('playsinline', ''); v.muted = true; v.play();
+      box.insertAdjacentHTML('beforeend', '<p class="muted" style="font-size:12.5px">Cadre le code-barres à l’horizontale, à 15–20 cm, bien éclairé.</p>');
       var loop = function () {
         if (!document.body.contains(v)) { stop(); return; }
-        det.detect(v).then(function (r) { if (r && r.length) { stop(); Tools.bcGo(r[0].rawValue); box.innerHTML = ''; } else setTimeout(loop, 300); }, function () { setTimeout(loop, 500); });
+        if (!v.videoWidth) { setTimeout(loop, 200); return; }
+        if (det) { det.detect(v).then(function (r) { if (r && r.length) done(r[0].rawValue); else setTimeout(loop, 300); }, function () { setTimeout(loop, 500); }); return; }
+        var w = Math.min(960, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+        cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+        var d = cx.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+        for (var i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+        var found = Barcode.decode(g, w, h), ok = null;
+        found.forEach(function (c) { hits[c] = (hits[c] || 0) + 1; if (hits[c] >= 3 && !ok) ok = c; });
+        if (ok) done(ok); else setTimeout(loop, 120);
       };
       loop();
     }, function () { box.innerHTML = '<p class="neg">Accès à la caméra refusé. Saisis le numéro à la main.</p>'; });
