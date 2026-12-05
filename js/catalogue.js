@@ -110,6 +110,34 @@ var CAT_RAW = {
     'Coupe de bois haltère|H', 'Hollow body hold|P', 'Relevés de buste V-ups|P', 'Jackknife|P', 'Flexion latérale haltère (obliques)|H|u', 'Flexion latérale poulie|C|u', 'Gainage fallout TRX|T|a', 'Dragon flag|P|a', 'Sit-up|P',
     'Sit-up lesté|H', 'Relevés de jambes au sol avec ballon|Z', 'Torsion du buste à la poulie|C|u', 'Gainage ours (bear plank)|P', 'Montée de genoux en planche|P', 'Crunch oblique|P|u', 'Toucher de talons|P|u', 'Relevé de bassin|P',
     'Rotation du tronc kettlebell|K', 'Gainage dos au mur|P', 'Planche inversée|P', 'Planche sur les coudes avec rotation|P|u'
+  ],
+  'Combat': [
+    'Shadowboxing 3 minutes|P', 'Jab direct (shadow)|P|u', 'Jab et cross (shadow)|P', 'Jab, cross, crochet (shadow)|P', 'Crochet du bras avant (shadow)|P|u', 'Crochet du bras arrière (shadow)|P|u', 'Uppercut (shadow)|P|u',
+    'Enchaînement 1-2-3-2 (shadow)|P', 'Esquives et pas chassés (shadow)|P', 'Esquive et contre-attaque (shadow)|P', 'Parades et blocages (shadow)|P', 'Jab sur sac lourd|Z', 'Jab et cross sur sac lourd|Z', 'Crochets sur sac lourd|Z',
+    'Uppercuts sur sac lourd|Z', 'Enchaînement 1-2-3-2 sur sac lourd|Z', 'Round de sac lourd 3 minutes|Z', 'Frappes explosives sur sac lourd (10 secondes)|Z', 'Poire de vitesse|Z', 'Balle de vitesse (double end)|Z|a',
+    'Ground and pound sur sac au sol|Z', 'Low kick sur sac|Z|u', 'Middle kick sur sac|Z|u', 'High kick sur sac|Z|ua', 'Teep (coup de pied frontal) sur sac|Z|u', 'Genoux sur sac (clinch)|Z|u', 'Coudes sur sac|Z|u',
+    'Combinaison poings et low kick sur sac|Z', 'Pattes d’ours : jab et cross (partenaire)|Z', 'Pattes d’ours : combinaisons de 4 coups|Z', 'Boucliers de frappe : middle kick (partenaire)|Z|u',
+    'Boucliers de frappe : low kick (partenaire)|Z|u', 'Teep (coup de pied frontal)|P|u', 'Low kick|P|u', 'Middle kick (coup de pied circulaire)|P|u', 'High kick|P|ua', 'Coup de pied latéral (side kick)|P|u',
+    'Coup de pied en crochet (hook kick)|P|ua', 'Coup de pied retourné (spinning back kick)|P|ua', 'Coup de pied sauté frontal|P|ua', 'Chambre de jambe (genou haut et maintien)|P|u', 'Kick lent contrôlé 3 secondes (équilibre)|P|u',
+    'Genou direct (muay-thaï)|P|u', 'Genou circulaire (muay-thaï)|P|u', 'Genou sauté|P|ua', 'Coude horizontal (shadow)|P|u', 'Coude montant (shadow)|P|u', 'Coude descendant (shadow)|P|u', 'Combinaison jab, cross, low kick|P',
+    'Combinaison jab, cross, crochet, middle kick|P', 'Combinaison poings, sprawl et remontée (MMA)|P', 'Clinch : travail de nuque et genoux (partenaire)|Z', 'Sprawl|P', 'Pénétration double jambe (shadow)|P',
+    'Pas de lutte (position et déplacements)|P', 'Fuite de hanche (shrimp)|P|u', 'Fuite de hanche en déplacement|P', 'Pont de hanches de lutte (bridge)|P', 'Pont de lutte sur les épaules|P|a', 'Montée en pont (upa)|P',
+    'Relevé technique (technical stand-up)|P|u', 'Roulade avant|P', 'Roulade arrière|P', 'Chute arrière (breakfall)|P', 'Chute latérale (breakfall)|P|u', 'Marche de l’ours (bear crawl)|P', 'Marche du crabe|P',
+    'Déplacement de lézard (lizard crawl)|P', 'Roulade de granby|P|u', 'Tractions à la serviette (grip kimono)|T|a', 'Corde à grimper avec les jambes|Z|a', 'Corde à grimper sans les jambes|Z|a',
+    'Mannequin de grappling : soulevé et projection|Z|a', 'Renforcement de la nuque en isométrie (mains)|P', 'Renforcement de la nuque à l’élastique|E', 'Jab à l’élastique|E|u', 'Cross à l’élastique|E|u', 'Crochet à l’élastique|E|u',
+    'Uppercut à l’élastique|E|u', 'Cross à la poulie|C|u', 'Crochet à la poulie|C|u', 'Kick à la poulie|C|u', 'Genou à la poulie|C|u'
+  ],
+  'Explosivité': [
+    'Lancer de disque (athlétisme)|Z|ua', 'Lancer de disque : rotation d’imitation à la poulie|C|u', 'Lancer de disque : rotation d’imitation à l’élastique|E|u', 'Lancer de disque : rotation avec ballon médicinal|Z|u',
+    'Lancer de poids (athlétisme)|Z|ua', 'Lancer de poids : poussée avec ballon médicinal|Z|u', 'Lancer de javelot : imitation à l’élastique|E|u', 'Lancer de ballon médicinal contre le mur (poitrine)|Z',
+    'Lancer de ballon médicinal au-dessus de la tête|Z', 'Lancer de ballon médicinal à une main|Z|u', 'Lancer de ballon médicinal vers l’arrière par-dessus la tête|Z', 'Lancer de ballon médicinal en rotation au mur|Z|u',
+    'Lancer de ballon médicinal depuis le squat vers le haut|Z', 'Slam ball|Z', 'Slam ball en rotation|Z|u', 'Lancer de sac de sable par-dessus l’épaule|Z|a', 'Lancer de kettlebell vers l’avant (extérieur)|K|a',
+    'Retournement de pneu|Z|a', 'Frappe de masse sur pneu|Z', 'Frappe de masse latérale sur pneu|Z|u', 'Épaulé de puissance barre (power clean)|B|a', 'Arraché de puissance barre (power snatch)|B|a', 'Épaulé-jeté barre|B|a',
+    'Épaulé haltère un bras|H|ua', 'Arraché haltère un bras|H|ua', 'Épaulé kettlebell un bras|K|u', 'Arraché kettlebell un bras|K|ua', 'Push press haltères|H', 'Squat sauté avec haltères|H|a', 'Sauts en longueur sans élan|P',
+    'Sauts latéraux (skater jumps)|P|u', 'Foulées bondissantes (bounds)|P', 'Sauts de haies|Z|a', 'Sauts en contrebas (drop jump)|P|a', 'Sauts groupés (tuck jumps)|P|a', 'Battle ropes : vagues alternées|Z',
+    'Battle ropes : vagues simultanées|Z', 'Battle ropes : slams|Z', 'Traîneau poussé (sled push)|Z', 'Traîneau tiré à reculons|Z', 'Corde à sauter : rounds de 3 minutes|Z', 'Corde à sauter : double passage (double unders)|Z|a',
+    'Sprints de 20 mètres|P', 'Navettes (shuttle run)|P', 'Échelle de rythme (agility ladder)|Z', 'Burpee boxeur (avec coups)|P', 'Port de sac de sable sur l’épaule|Z', 'Soulevé de sac de sable|Z',
+    'Tirage de corde (rope pull) mains sur mains|Z'
   ]
 };
 var CAT_EQ = { P: 'Poids du corps', H: 'Haltères', B: 'Barre', C: 'Poulie', M: 'Machine', S: 'Smith', K: 'Kettlebell', E: 'Élastique', T: 'Barre de traction ou anneaux', Z: 'Accessoire' };
@@ -217,4 +245,35 @@ Catalogue.init();
 [[/pistol|sissy|nordic|saut|jump|box\b/, ['genou', 'cheville']], [/swing|rack pull|yates|pendlay|meadows|landmine|hexagonale|deficit/, ['dos']],
  [/pompes.*(une main|archer|claquees|hindoue|spiderman|anneaux)/, ['poignet', 'epaule']], [/roue abdominale|dragon flag|toes to bar|fallout/, ['dos', 'epaule']],
  [/curl.*(pupitre|araignee|spider|zottman|21)/, ['coude']], [/suspension|dead hang|tractions un bras|tractions commando|tractions archer/, ['epaule', 'coude']]
+].reverse().forEach(function (r) { EXO_STRESS.unshift(r); });
+
+/* Conseils des familles de mouvements de combat et d'explosivité (placés avant les règles générales) */
+[[/lancer de disque|lancer de poids|lancer de javelot/, 'Pieds ancrés : la puissance part des jambes, passe par les hanches et le tronc, le bras lâche en dernier. Commence léger, dans un espace dégagé, avec un échauffement des épaules.|Lancer avec le seul bras, perdre l’équilibre, lâcher sans contrôle.'],
+ [/lancer de ballon|slam ball|lancer de kettlebell|lancer de sac/, 'Mouvement de saut : jambes, puis hanches, puis bras. Lance ou frappe à fond, rattrape ou reprends en contrôle. Ballon de 3 à 6 kg et mur solide.|Ballon trop lourd qui ralentit le geste, dos cambré.'],
+ [/retournement de pneu|frappe de masse/, 'Dos plat, charge proche du corps. Pousse avec les jambes puis les hanches, termine en extension. Pour la frappe : rotation du tronc, pas des bras seuls.|Dos arrondi, frapper avec les bras uniquement.'],
+ [/^epaule (de puissance|haltere|kettlebell)|^epaule-jete|^arrache/, 'Charge proche du corps, extension explosive des jambes et des hanches, puis réception coudes hauts. Apprends la technique avec une charge légère et un coach.|Tirer avec les bras trop tôt, dos arrondi, charge trop lourde.'],
+ [/squat saute avec haltere|sauts en contrebas|sauts groupes|sauts de haies|sauts lateraux|foulees bondissantes|sauts en longueur/, 'Réception souple sur l’avant-pied puis tout le pied, genoux dans l’axe, rebond rapide. Peu de répétitions, qualité maximale, repos complet.|Retomber jambes tendues, genoux qui rentrent, enchaîner fatigué.'],
+ [/battle rope/, 'Jambes fléchies, dos droit, mouvement venant des hanches et des épaules. Séries de 20 à 40 secondes.|Dos arrondi, bras seuls qui travaillent.'],
+ [/traineau/, 'Buste incliné, bras tendus, pas courts et puissants. Charge modérée au début.|Dos arrondi, pas trop longs.'],
+ [/sprint|navette|echelle de rythme/, 'Échauffement progressif d’abord. Pieds actifs, bras qui accompagnent, regard devant. Repos complet entre les efforts.|Sprinter à froid, enchaîner fatigué.'],
+ [/burpee/, 'Poitrine au sol, saut explosif, rythme régulier. Garde le dos gainé.|Bassin qui s’affaisse, réception brutale.'],
+ [/tirage de corde|corde a grimper/, 'Prise ferme, épaules basses, jambes qui aident quand c’est permis. Descends en contrôle, sans glisser.|Se laisser glisser, lâcher d’un coup, s’arrêter à la douleur du coude.'],
+ [/^(?!.*donkey).*(\bkick\b|coup de pied|teep|chambre de jambe)/, 'Pivote sur le pied d’appui, monte le genou (chambre), frappe avec la hanche, ramène la jambe vite, mains hautes. Un côté puis l’autre.|Pied d’appui qui ne pivote pas (genou qui tire), perdre l’équilibre, jambe tendue sans contrôle.'],
+ [/genou (direct|circulaire|saute)|genoux sur sac|genou a la poulie/, 'Hanches vers l’avant, genou qui monte, buste droit, mains qui guident. Reviens en garde.|Se pencher en avant, frapper avec la jambe seule.'],
+ [/coude (horizontal|montant|descendant)|coudes sur sac/, 'Rotation des hanches et du tronc, coude serré, garde haute avec l’autre main. Travaille d’abord à vide, lentement.|Armer le bras, laisser le menton se lever.'],
+ [/\bjab\b|\bcross\b|\bcrochets?\b|uppercut|1-2-3-2/, 'Garde haute, menton rentré. Le coup part du pied arrière, les hanches pivotent, l’épaule suit, le poing arrive en dernier puis revient vite en garde. Reste détendu entre deux coups.|Armer le bras en arrière, laisser tomber la garde, frapper sans bouger les pieds.'],
+ [/shadowboxing|\brounds? de|esquive|parade|combinaison|pattes d|poire|balle de vitesse|ground and pound|frappes explosives|clinch/, 'Rounds de 3 minutes avec 1 minute de repos. Reste mobile, garde haute, respire en frappant. Les pieds et les hanches travaillent avec les poings.|Se crisper, bloquer la respiration, frapper sans déplacement.'],
+ [/sprawl/, 'Jette les hanches vers le sol en lançant les jambes en arrière, poitrine lourde sur l’adversaire (ou le sol), puis relève-toi vite en garde.|Rester sur les talons, laisser les hanches hautes.'],
+ [/penetration|pas de lutte/, 'Baisse le niveau en fléchissant les jambes (pas le dos), tête relevée, genou avant près du sol, puis pousse en avant.|Se pencher du buste, regarder le sol.'],
+ [/sac de sable|mannequin|port de sac|souleve de sac/, 'Charge près du corps, dos plat, jambes qui poussent. Monte ou projette en étendant les hanches, repose sans lâcher le dos.|Arrondir le dos, tirer avec les bras.'],
+ [/renforcement de la nuque/, 'Charges très légères. Pousse la tête contre la main sans bouger, tiens 5 à 10 secondes, dans chaque direction. Arrête au moindre pincement.|Pousser trop fort, forcer en extension, faire des cercles de nuque.'],
+ [/fuite de hanche|shrimp|releve technique|pont de lutte|pont de hanches de lutte|montee en pont|roulade|^chute|marche de l.ours|marche du crabe|lezard|granby/, 'Lent d’abord, sur un tapis ou une surface souple, regard vers l’avant. Accélère seulement quand la technique est propre.|Aller vite avant de maîtriser, bloquer la respiration, tomber sur le coude ou la tête.']
+].reverse().forEach(function (r) { Catalogue.FAM.unshift(r); });
+[[/^(?!.*donkey).*(\bkick\b|coup de pied|teep|chambre de jambe|genou (direct|circulaire|saute)|genoux sur sac|genou a la poulie)/, ['hanche', 'genou']],
+ [/lancer de disque|lancer de poids|lancer de javelot|lancer de ballon|slam ball|frappe de masse/, ['epaule', 'dos']],
+ [/^epaule (de puissance|haltere|kettlebell)|^epaule-jete|^arrache/, ['dos', 'epaule', 'poignet']],
+ [/pont de lutte|renforcement de la nuque/, ['nuque']],
+ [/retournement de pneu|souleve de sac|mannequin|lancer de sac|lancer de kettlebell|port de sac/, ['dos']],
+ [/^chute|roulade|granby|^sprawl/, ['epaule', 'poignet']],
+ [/\bjab\b|\bcross\b|\bcrochets?\b|uppercut|coude (horizontal|montant|descendant)|coudes sur sac/, ['epaule', 'coude']]
 ].reverse().forEach(function (r) { EXO_STRESS.unshift(r); });

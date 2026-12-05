@@ -5,7 +5,7 @@ var Training = {
   day: function (p, did) { return p ? p.days.filter(function (d) { return d.id === did; })[0] : null; },
   exo: function (id) { return db.exercises.filter(function (e) { return e.id === id; })[0]; },
   exoOptions: function () {
-    return GROUPES.map(function (g) { return { group: g, items: db.exercises.filter(function (e) { return e.groupe === g; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); }).map(function (e) { return [e.id, e.nom]; }) }; }).filter(function (o) { return o.items.length; });
+    return GROUPES_ALL.map(function (g) { return { group: g, items: db.exercises.filter(function (e) { return e.groupe === g; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); }).map(function (e) { return [e.id, e.nom]; }) }; }).filter(function (o) { return o.items.length; });
   },
   thumb: function (ex, g) { if (ex && ex.img) return '<img class="exo-img" src="' + ex.img + '" alt="">'; return '<div class="exo-ph" style="--c:' + groupColor(g || (ex && ex.groupe)) + '">' + icon('dumbbell', 20) + '</div>'; },
   weekCount: function () { var w = weekRange(today()); return sessionsIn(w.from, w.to).length; },
@@ -176,7 +176,7 @@ var Training = {
   /* ----- exercices ----- */
   exoListHtml: function () {
     var q = (App.state.exoQ || '').toLowerCase(), g = App.state.exoG || '';
-    var out = GROUPES.filter(function (x) { return !g || x === g; }).map(function (gr) {
+    var out = GROUPES_ALL.filter(function (x) { return !g || x === g; }).map(function (gr) {
       var l = db.exercises.filter(function (e) { return e.groupe === gr && (!q || e.nom.toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
       if (!l.length) return '';
       return card('<span style="color:' + groupColor(gr) + '">●</span> ' + esc(gr) + ' <small>(' + l.length + ')</small>', l.map(function (e) { return '<div class="list-i">' + Training.thumb(e) + '<div class="grow"><b>' + esc(e.nom) + '</b>' + (e.note ? '<small>' + esc(e.note) + '</small>' : '') + '</div>' + (e.custom ? '<span class="badge">Perso</span>' : '') + ibtn('edit', 'exo.edit', e.id, { title: 'Modifier' }) + ibtn('trash', 'exo.del', e.id, { title: 'Supprimer', cls: 'danger' }) + '</div>'; }).join(''));
@@ -202,14 +202,14 @@ var Training = {
     var st = App.state, eqs = Object.keys(CAT_EQ);
     return '<p class="muted">Catalogue de ' + Catalogue.list.length + ' exercices (unilatéraux, poulie, machines, haltères, élastique, poids du corps). Ajoute à ta liste ceux que tu veux utiliser dans tes programmes. Les illustrations existent pour une partie seulement ; les autres affichent le schéma des muscles.</p>' +
       '<div class="row" style="margin-bottom:10px"><div style="flex:1;min-width:180px"><input type="search" placeholder="Ex. marteau, unilatéral, pupitre, poulie" data-inp="lib.q" value="' + esc(st.libQ || '') + '"></div></div>' +
-      '<div class="chips" style="margin-bottom:8px"><button type="button" class="chip ' + (!st.libG ? 'on' : '') + '" data-act="lib.g" data-g="">Tous</button>' + GROUPES.map(function (x) { return '<button type="button" class="chip ' + (st.libG === x ? 'on' : '') + '" data-act="lib.g" data-g="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="chips" style="margin-bottom:8px"><button type="button" class="chip ' + (!st.libG ? 'on' : '') + '" data-act="lib.g" data-g="">Tous</button>' + GROUPES_ALL.map(function (x) { return '<button type="button" class="chip ' + (st.libG === x ? 'on' : '') + '" data-act="lib.g" data-g="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div class="chips" style="margin-bottom:12px"><button type="button" class="chip ' + (!st.libE ? 'on' : '') + '" data-act="lib.e" data-e="">Tout matériel</button>' + eqs.map(function (c) { return '<button type="button" class="chip ' + (st.libE === c ? 'on' : '') + '" data-act="lib.e" data-e="' + c + '">' + esc(CAT_EQ[c]) + '</button>'; }).join('') + '<button type="button" class="chip ' + (st.libU ? 'on' : '') + '" data-act="lib.u">Unilatéral</button></div>' +
       '<div id="lib-list">' + Training.libRows() + '</div>';
   },
   exerciseModal: function (id, after) {
     var e = id ? Training.exo(id) : null;
     modalForm({
-      title: e ? 'Modifier l’exercice' : 'Nouvel exercice', fields: [{ name: 'nom', label: 'Nom', type: 'text', required: true, value: e ? e.nom : '' }, { name: 'groupe', label: 'Groupe musculaire ciblé', type: 'select', options: GROUPES.map(function (g) { return [g, g]; }), value: e ? e.groupe : (App.state.exoG || 'Pectoraux') }, { name: 'note', label: 'Commentaire (facultatif)', type: 'textarea', rows: 2, value: e ? e.note : '' }, { name: 'file', label: 'Image ou illustration (facultatif)', type: 'file' }].concat(e && e.img ? [{ name: 'rmimg', label: 'Retirer l’image actuelle', type: 'checkbox' }] : []),
+      title: e ? 'Modifier l’exercice' : 'Nouvel exercice', fields: [{ name: 'nom', label: 'Nom', type: 'text', required: true, value: e ? e.nom : '' }, { name: 'groupe', label: 'Groupe musculaire ciblé', type: 'select', options: GROUPES_ALL.map(function (g) { return [g, g]; }), value: e ? e.groupe : (App.state.exoG || 'Pectoraux') }, { name: 'note', label: 'Commentaire (facultatif)', type: 'textarea', rows: 2, value: e ? e.note : '' }, { name: 'file', label: 'Image ou illustration (facultatif)', type: 'file' }].concat(e && e.img ? [{ name: 'rmimg', label: 'Retirer l’image actuelle', type: 'checkbox' }] : []),
       onSubmit: function (v) {
         if (db.exercises.some(function (x) { return x.id !== id && x.groupe === v.groupe && x.nom.toLowerCase() === v.nom.toLowerCase(); })) return 'Cet exercice existe déjà dans ce groupe';
         var apply = function (img) {

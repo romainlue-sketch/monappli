@@ -39,7 +39,9 @@ function fmtDur(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(se
 
 /* ---------- constantes ---------- */
 var GROUPES = ['Pectoraux', 'Dos', 'Épaules', 'Biceps', 'Triceps', 'Avant-bras', 'Quadriceps', 'Ischio-jambiers', 'Fessiers', 'Mollets', 'Abdominaux'];
-var GROUP_COLORS = ['#f97316', '#3b82f6', '#eab308', '#22c55e', '#ec4899', '#a78bfa', '#ef4444', '#14b8a6', '#f43f5e', '#06b6d4', '#84cc16'];
+/* Groupes de la bibliothèque : les 11 muscles (génération, volume) plus les sports de combat et l'explosivité, qui restent hors du générateur */
+var GROUPES_ALL = GROUPES.concat(['Combat', 'Explosivité']);
+var GROUP_COLORS = ['#f97316', '#3b82f6', '#eab308', '#22c55e', '#ec4899', '#a78bfa', '#ef4444', '#14b8a6', '#f43f5e', '#06b6d4', '#84cc16', '#f2252d', '#fbbf24'];
 var MEALS = [['petit-dej', 'Petit-déjeuner'], ['coll-matin', 'Collation du matin'], ['dejeuner', 'Déjeuner'], ['coll-aprem', 'Collation de l’après-midi'], ['diner', 'Dîner'], ['coll-soir', 'Collation du soir']];
 var MEASURE_TYPES = [['taille', 'Tour de taille'], ['ventre', 'Tour de ventre'], ['poitrine', 'Tour de poitrine'], ['bras_g', 'Tour de bras gauche'], ['bras_d', 'Tour de bras droit'], ['avantbras', 'Tour d’avant-bras'], ['epaules', 'Tour d’épaules'], ['cuisse_g', 'Tour de cuisse gauche'], ['cuisse_d', 'Tour de cuisse droite'], ['mollet_g', 'Tour de mollet gauche'], ['mollet_d', 'Tour de mollet droit'], ['hanches', 'Tour de hanches'], ['cou', 'Tour de cou']];
 var PROG_TYPES = [['masse', 'Prise de masse'], ['seche', 'Sèche'], ['recomp', 'Recomposition corporelle'], ['perso', 'Personnalisé']];
@@ -136,7 +138,7 @@ function btn(label, act, o) { o = o || {}; var d = ''; Object.keys(o.data || {})
 function ibtn(ic, act, id, o) { o = o || {}; var d = ''; Object.keys(o.data || {}).forEach(function (k) { d += ' data-' + k + '="' + esc(o.data[k]) + '"'; }); return '<button type="button" class="icon-btn ' + (o.cls || '') + '" title="' + esc(o.title || '') + '" aria-label="' + esc(o.title || ic) + '" data-act="' + act + '"' + (id != null ? ' data-id="' + esc(id) + '"' : '') + d + '>' + icon(ic, 16) + '</button>'; }
 function opt(list, sel) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(sel) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
 function lookup(list, key) { var r = list.filter(function (x) { return x[0] === key; })[0]; return r ? r[1] : key; }
-function groupColor(g) { var i = GROUPES.indexOf(g); return GROUP_COLORS[i < 0 ? 0 : i]; }
+function groupColor(g) { var i = GROUPES_ALL.indexOf(g); return GROUP_COLORS[i < 0 ? 0 : i]; }
 
 /* ---------- fenêtres modales ---------- */
 function openModal(html, o) {

@@ -96,6 +96,15 @@ def run():
           return out; }""")
         check('code-barres : EAN-13 lus par le lecteur intégré (sans BarcodeDetector)', all(v >= 3 for v in r.values()), r)
 
+        # --- groupes Combat et Explosivité ---
+        r = pg.evaluate("""() => {
+          const c = Catalogue.list.filter(e => e.groupe === 'Combat'), x = Catalogue.list.filter(e => e.groupe === 'Explosivité');
+          const sansConseil = c.concat(x).filter(e => !Catalogue.tipFor(e.nom)).map(e => e.nom);
+          const noms = c.concat(x).map(e => e.nom.toLowerCase()), dup = noms.filter((n, i) => noms.indexOf(n) !== i);
+          const horsGen = ['debutant', 'inter', 'avance'].every(n => ['sans', 'materiel', 'salle'].every(l => GROUPES.every(g => Catalogue.pool(g, l, n).every(nm => { const e = Catalogue.find(nm); return e.groupe !== 'Combat' && e.groupe !== 'Explosivité'; }))));
+          return { nc: c.length, nx: x.length, sansConseil, dup, horsGen, couleur: groupColor('Combat') !== groupColor('Pectoraux') }; }""")
+        check('catalogue : groupes Combat et Explosivité fournis, sans doublon, avec conseils', r['nc'] >= 60 and r['nx'] >= 40 and not r['sansConseil'] and not r['dup'] and r['horsGen'] and r['couleur'], r)
+
         # --- 2. catalogue et règles ---
         r = pg.evaluate("""() => {
           var miss = [], noPat = [], cur = 0;
